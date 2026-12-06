@@ -27,6 +27,10 @@
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
 img{max-width:100%}
+
+/* 開いた欄のいちばん下の「閉じる」(長い欄を閉じるのに上まで戻らなくていいように。4つのアプリで同じ) */
+.secx{display:block;width:100%;margin:14px 0 0;padding:9px 10px;font:inherit;font-size:.88rem;font-weight:700;color:var(--acc);background:var(--bg);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:center}
+.secx:active{opacity:.7}
 </style>
 <style>
 /* Layout: 電圧降下計算と同じ構成。広い画面は左に現場一覧、中央に入力(配管カード・下に固定の操作バー)、右に計算結果と選定書プレビュー。狭い画面は1列 */
@@ -2330,7 +2334,7 @@ r.items.map(function(it,i){return itemHTML(it,i,r)}).join("")+
 (K?'<p class="note" style="margin:6px 0 4px">ここで選んだ管種が、結果の表の「スリーブ」の候補になります。管種ごとに、貫通物が全部入る一番細いサイズを出して、処理方法の条件(最大の穴径・製品の適用穴径・占積率の上限など)に合うかをOK・NGで判定します。「躯体開口」はスリーブを入れない躯体の穴(コア抜き・ボイドを抜いた穴)で、5mmきざみで入る一番小さい穴径を出します。PF・CD・VEなどはふつうスリーブに使わないので、チェックを外しておくと表がすっきりします。</p>':'')+pkHead(r,"d","電線管")+'<div class="pks">'+pkChips(PK_DEF,r)+'</div>'+pkHead(r,"o","その他の配管")+'<div class="pks">'+pkChips(PK_OTH,r)+'</div>'+cpqHTML(r)+
 (rows.length>1?'<button type="button" class="fgall" data-act="pkall" style="margin-top:8px">この選び方を全部の'+(K?'貫通':'配管')+'にする</button>':'')+'</div>')+
 '<div class="optp" data-p="mm"'+optHid("mm")+'><textarea data-f="memo" placeholder="空欄なら記載なし" aria-label="備考">'+esc(r.memo)+'</textarea></div></div>'+
-'</div></article>'}
+'<button type="button" class="secx" data-act="togb">▲ たたむ</button></div></article>'}
 function renderRows(){var el=$("rows");el.innerHTML=rows.map(function(r,i){return rowHTML(r,i+1)}).join("");el.classList.toggle("one",rows.length<2);renderChips()}
 /* ===== 横スクロールの移動 ===== */
 var CUR_I=0,scT=0;
@@ -2537,6 +2541,7 @@ if(act==="pk"){pkOpen(r,+b.getAttribute("data-i"),+b.getAttribute("data-st"));re
 if(act==="c15i"){var sm=b.nextElementSibling,o2=sm.hidden;sm.hidden=!o2;b.setAttribute("aria-expanded",String(o2));return}
 if(act==="cpq"||act==="cpqx"){var fm=card.querySelector(".cpqf"),open=act==="cpq"&&fm.hidden;fm.hidden=!open;card.querySelector('[data-act="cpq"]').setAttribute("aria-expanded",String(open));if(open){card.querySelector(".cpqm").textContent="";var dn=card.querySelector(".cpqdone");if(dn)dn.remove();focusMid(card.querySelector('[data-q="name"]'))}return}
 if(act==="cpqok"){cpqAdd(card,r);return}
+if(act==="togb")act="tog";
 if(act==="tog"||act==="open"){var v=act==="open"?false:!r.cl;r.cl=v;card.classList.toggle("cl",v);var t=card.querySelector('[data-act="tog"]');t.setAttribute("aria-label",v?"ひらく":"たたむ");t.setAttribute("aria-expanded",String(!v));save();if(v)afterClose(card);else revealTop(card);return}
 if(act==="iadd"){/* 中身が空の行があればそこに入れる。なければ選び終わったときに行を足す */var ek=-1;r.items.forEach(function(x,k){if(ek<0&&x.t!=="other"&&!x.s)ek=k});pkOpen(r,ek,0);return}
 if(act==="idel"){var k=+b.getAttribute("data-i");r.items.splice(k,1);if(!r.items.length)r.items.push(defItem());rerenderCard(r);mark();save();return}
@@ -3667,6 +3672,14 @@ var a=[n+unit];if(ng)a.push('<span class="ng">NG '+ng+'</span>');if(er)a.push('<
 s.innerHTML=a.join(" ・ ");s.classList.remove("stale")};
 if(window.resInit)resInit();
 })();
+
+/* ===== 開いた欄のいちばん下にも「閉じる」を付ける(4つのアプリで同じ)。閉じたら、見出しが画面の外なら見える所まで戻す ===== */
+(function(){var SEL="#pjbox,#kmCard,#howC,#rcL,#outC";
+function add(d){var b=d.querySelector(":scope>.secx");if(!b){b=document.createElement("button");b.type="button";b.className="secx";b.textContent="▲ 閉じる";
+b.addEventListener("click",function(){var sm=d.querySelector(":scope>summary");d.open=false;if(!sm)return;var t=sm.getBoundingClientRect().top;if(t<0||t>window.innerHeight-60)window.scrollTo({top:Math.max(0,window.scrollY+t-window.innerHeight*0.25)})})}
+if(d.lastElementChild!==b)d.appendChild(b)}
+document.querySelectorAll(SEL).forEach(add);
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.open&&d.matches&&d.matches(SEL))add(d)},true)})();
 </script>
 
 </body></html>
