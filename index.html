@@ -889,6 +889,33 @@ html.cpkon,html.cpkon body{overflow:hidden}
 /* 「選定条件・比較管種・備考」も、開いているボタンを下の欄とつなげてタブのように見せる */
 .optc[aria-expanded="true"]{background:var(--card);border:1.5px solid var(--acc);border-bottom-color:var(--card);border-radius:10px 10px 0 0;margin-bottom:-9.5px;padding-bottom:13.5px;z-index:1;box-shadow:none}
 .optp{position:relative;border:1.5px solid var(--acc);border-radius:0 0 10px 10px}
+
+/* 選択画面のホイール(指で回して選ぶ) */
+#cpk.wh .cpkst{display:none}
+#cpk.wh [data-pkb]{visibility:hidden}
+#cpk.wh .cpkl{overflow:hidden;padding:4px 0 0}
+.whs{display:flex;gap:0;padding:2px 12px 0}
+.whc{flex:1 1 0;min-width:0}
+.whh{margin:0 0 2px;font-size:.72rem;font-weight:700;color:var(--sub);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.whw{position:relative;height:220px}
+.whm{position:absolute;left:0;right:0;top:88px;height:44px;border-radius:0;background:var(--fill);pointer-events:none}
+.whc:first-child .whm{border-radius:11px 0 0 11px}
+.whc:last-child .whm{border-radius:0 11px 11px 0}
+.whc:only-child .whm{border-radius:11px}
+.whl{position:relative;height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:88px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;perspective:420px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);outline:none;touch-action:pan-y}
+.whl::-webkit-scrollbar{display:none}
+.whl:focus-visible+.whm,.whw:focus-within .whm{box-shadow:inset 0 0 0 2px var(--acc)}
+.whi{height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px;scroll-snap-align:center;font-size:1.05rem;color:var(--ink);white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;transform-origin:50% 50%}
+.whi span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.whi small{flex:none;font-size:.78rem;color:var(--sub)}
+.whi.on{font-weight:800}
+.whi.on span{color:var(--acc)}
+.whs:has(.whc + .whc) .whc.cur .whm{background:var(--brh)}
+.whs:has(.whc + .whc) .whc.cur .whh{color:var(--acc)}
+.whs.w4 .whi{font-size:.94rem;padding:0 3px}
+.whs.w4{padding:2px 8px 0}
+.whf{padding:10px 14px 14px}
+.whf .btn{width:100%;min-height:3rem;font-size:1rem}
 </style>
 <script>
 /* 開いたときはいつも一番上から(前に見ていた位置を復元しない) */
@@ -2445,6 +2472,7 @@ if(PKS.st>=1&&!PKS.t)PKS.st=0;if(PKS.st>=2&&!PKS.s)PKS.st=PKS.t?1:0;
 var el=$("cpk");if(!el){el=document.createElement("div");el.id="cpk";el.className="cpk";el.hidden=true;
 el.innerHTML='<div class="cpkbg" data-pkx></div><div class="cpks" role="dialog" aria-modal="true" aria-labelledby="cpkT" tabindex="-1"><div class="cpkh"><button type="button" class="cpkb" data-pkb aria-label="戻る"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button><div class="cpkt"><b id="cpkT"></b><span id="cpkS"></span></div><button type="button" class="cpkb" data-pkx aria-label="閉じる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div><div class="cpkst" id="cpkSt"></div><div class="cpkl" id="cpkL"></div></div>';
 document.body.appendChild(el);
+el.addEventListener("click",pkWClick);
 el.addEventListener("click",function(e){if(e.target.closest("[data-pkx]")){pkClose();return}
 if(e.target.closest("[data-pkb]")){if(PKS.st>0){PKS.st--;pkRender()}else pkClose();return}
 var j=e.target.closest("[data-pj]");if(j&&!j.disabled){PKS.st=+j.getAttribute("data-pj");pkRender();return}
@@ -2457,8 +2485,61 @@ if(k==="t"){if(v!==PKS.t){PKS.s="";PKS.sg=null}PKS.t=v;if(v==="other"){pkDone();
 else if(k==="s"){PKS.s=v;PKS.st=2;pkRender()}
 else{PKS.n=v;pkDone()}});
 el.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();pkClose()}})}
-pkRender();el.hidden=false;pkScroll();document.documentElement.classList.add("cpkon");requestAnimationFrame(function(){el.classList.add("on");el.querySelector(".cpks").focus({preventScroll:true})})}
+if(PKW)pkWPrep(PKS);el.classList.toggle("wh",PKW);if(PKW){el.classList.remove("two");el.hidden=false;pkWRender()}else{pkRender();el.hidden=false;pkScroll()}document.documentElement.classList.add("cpkon");requestAnimationFrame(function(){el.classList.add("on");el.querySelector(".cpks").focus({preventScroll:true})})}
 function pkItem(v,lbl,sub,on){return '<button type="button" class="cpki" data-pv="'+v+'"'+(on?' aria-current="true"':'')+'><span>'+esc(lbl)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(on?'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>':'')+'</button>'}
+/* ===== 選択画面のホイール(iPhoneの日付・都道府県の選び方のように、指で上下に回して選ぶ) =====
+   pkOpen の段(種別・サイズ・並列条数など)を横に並べて1画面で回す。まん中の帯に来たものが選ばれる。
+   前の段を変えると、後ろの段の中身を作り直す(今の値が無ければ先頭=自動など)。「決定」で確定。まん中の項目をもう一度タップしても決定 */
+var PKW=true,WIH=44;
+function pkWItems(k){var P=PKS,a=[];P.list(k,P.vals).forEach(function(g){g.it.forEach(function(x){a.push(x)})});return a}
+function pkWCol(k){var P=PKS,it=pkWItems(k),one=P.vals.length===1;
+return it.map(function(x){return '<div class="whi" data-wv="'+esc(x[0])+'" role="option"><span>'+esc(x[1])+'</span>'+(one&&x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>'}).join("")}
+function pkWSub(){var P=PKS;$("cpkS").textContent=P.vals.length>1?P.vals.map(function(v,k){return P.crumb(k,v,P.vals)}).join("・"):""}
+function pkWRender(){var P=PKS,n=P.vals.length,h='<div class="whs'+(n>3?' w4':'')+'">';
+$("cpkT").textContent=P.wTitle||P.title[0];$("cpkSt").innerHTML="";
+for(var k=0;k<n;k++){var it=pkWItems(k),ml=0;it.forEach(function(x){ml=Math.max(ml,String(x[1]).length+(n===1&&x[2]?String(x[2]).length*.7:0))});
+h+='<div class="whc" style="flex-grow:'+Math.max(2.6,Math.min(9,ml)).toFixed(1)+'">'+(n>1?'<p class="whh">'+esc(P.names[k])+'</p>':'')+'<div class="whw"><div class="whm"></div><div class="whl" data-k="'+k+'" tabindex="0" role="listbox" aria-label="'+esc(P.names[k])+'">'+pkWCol(k)+'</div></div></div>'}
+h+='</div><div class="whf"><button type="button" class="btn pri whok">決定</button></div>';
+$("cpkL").innerHTML=h;pkWSub();pkWCur(Math.min(n-1,P.st||0));
+Array.prototype.forEach.call($("cpkL").querySelectorAll(".whl"),function(l){pkWTo(l,false);pkWBind(l)})}
+/* いま回す列に色を付ける。左の列で決めたら、次(右)の列へ進む */
+function pkWCur(k){Array.prototype.forEach.call($("cpkL").querySelectorAll(".whc"),function(c,j){c.classList.toggle("cur",j===k)})}
+function pkWIdx(l){var k=+l.dataset.k,v=PKS.vals[k],a=l.children;for(var i=0;i<a.length;i++)if(a[i].getAttribute("data-wv")===String(v))return i;return 0}
+function pkWTo(l,smooth){var i=pkWIdx(l);if(smooth&&!pkRM())l.scrollTo({top:i*WIH,behavior:"smooth"});else l.scrollTop=i*WIH;pkWLook(l)}
+/* まん中からの距離で、文字を少し傾けて薄くする(回っているように見せる) */
+function pkWLook(l){var c=l.scrollTop/WIH,a=l.children,rm=pkRM();for(var i=0;i<a.length;i++){var d=i-c,ad=Math.abs(d);
+a[i].classList.toggle("on",ad<.5);a[i].style.opacity=String(Math.max(.25,1-ad*.24));a[i].style.transform=rm?"":"rotateX("+Math.max(-70,Math.min(70,-d*20)).toFixed(1)+"deg)"}}
+function pkWBind(l){var t=0,raf=0;
+l.addEventListener("scroll",function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;pkWLook(l)});clearTimeout(t);t=setTimeout(function(){pkWSettle(l)},120)},{passive:true});
+l.addEventListener("touchstart",function(){pkWCur(+l.dataset.k)},{passive:true});l.addEventListener("mousedown",function(){pkWCur(+l.dataset.k)});
+l.addEventListener("keydown",function(e){if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();l.scrollBy({top:e.key==="ArrowDown"?WIH:-WIH,behavior:pkRM()?"auto":"smooth"})}else if(e.key==="Enter"){e.preventDefault();pkWOk()}})}
+function pkWSettle(l){var P=PKS;if(!P||!l.isConnected)return;var k=+l.dataset.k,a=l.children;if(!a.length)return;
+var i=Math.max(0,Math.min(a.length-1,Math.round(l.scrollTop/WIH)));if(Math.abs(l.scrollTop-i*WIH)>1){l.scrollTo({top:i*WIH,behavior:pkRM()?"auto":"smooth"});return}
+var v=a[i].getAttribute("data-wv");if(v===P.vals[k])return;P.vals[k]=v;if(P.vals.length>1)pkWCur(Math.min(P.vals.length-1,k+1));
+/* 前の段が変わったら、後ろの段を作り直す */
+for(var j=k+1;j<P.vals.length;j++){var it=pkWItems(j);if(!it.some(function(x){return String(x[0])===String(P.vals[j])}))P.vals[j]=it.length?String(it[0][0]):"";
+var lj=$("cpkL").querySelector('.whl[data-k="'+j+'"]');if(lj){lj.innerHTML=pkWCol(j);pkWTo(lj,false)}}
+pkWSub()}
+function pkWOk(){var P=PKS;if(!P)return;Array.prototype.forEach.call($("cpkL").querySelectorAll(".whl"),function(l){var a=l.children,i=Math.max(0,Math.min(a.length-1,Math.round(l.scrollTop/WIH)));if(a[i])P.vals[+l.dataset.k]=a[i].getAttribute("data-wv")});
+var d=P.done,vv=P.vals.slice();pkClose();d(vv)}
+function pkWClick(e){if(!PKW||!PKS)return;if(e.target.closest(".whok")){pkWOk();return}
+var it=e.target.closest(".whi");if(!it)return;var l=it.parentNode,i=Array.prototype.indexOf.call(l.children,it),c=Math.round(l.scrollTop/WIH);
+if(i===c&&Math.abs(l.scrollTop-c*WIH)<2){pkWSettle(l);pkWOk();return}
+l.scrollTo({top:i*WIH,behavior:pkRM()?"auto":"smooth"})}
+/* 配管選定・区画貫通選定: ケーブルの選択(種類 → サイズ → 本数)をホイールの3列にする */
+function pkRM(){return rmotion()}
+function pkWPrep(P){
+var pipes=PK_IN.map(function(K){return ["P:"+K,PIPE[K].n.replace(/\(.*\)$/,""),""]}),cabs=[];
+CT_GROUPS.forEach(function(g){g[1].forEach(function(k){cabs.push([k,CT_LBL[k]||k,""])})});
+var types=(P.kk?pipes.concat(cabs):cabs.concat(pipes)).concat([["other",CT_LBL.other||"その他",""]]);
+var SZ=function(t){if(t==="other")return [["","－",""]];var pK=itPK(t);if(pK)return PIPE[pK].l.map(function(p){return [p[0],p[0],""]});return (CAB[t]||[]).map(function(c){return [cabKey(c),c[0]+(c[1]?"-"+c[1]:""),""]})};
+var NN=function(){var L=[];for(var k=1;k<=20;k++)L.push(String(k));if(P.n&&L.indexOf(P.n)<0)L.push(P.n);return L.map(function(v){return [v,v+"本",""]})};
+var t0=P.t||types[0][0],sz=SZ(t0),s0=(P.s&&sz.some(function(x){return x[0]===P.s}))?P.s:(sz[0]?sz[0][0]:"");
+P.names=["種類","サイズ","本数"];P.title=P.names;P.wTitle=P.kk?"貫通物":"ケーブル・電線管";
+P.vals=[t0,s0,P.n||"1"];
+P.list=function(k,vals){return [{g:"",it:k===0?types:k===1?SZ(vals[0]):NN()}]};
+P.crumb=function(k,v,vals){return k===0?pkTL(v):k===1?(vals[0]==="other"?"":pkSL(vals[0],v)):v+"本"};
+P.done=function(v){P.t=v[0];P.s=v[1];P.n=v[2];PKS=P;pkDone()}}
 function pkRender(){var P=PKS,h="",nm=P.kk?"貫通物":"ケーブル",T=["種類","サイズ","本数"];
 var pK=itPK(P.t);
 if(P.st===0){var grp=function(lbl,L){return '<p class="cpkg">'+esc(lbl)+'</p><div class="cpkgl">'+L.join("")+'</div>'};
