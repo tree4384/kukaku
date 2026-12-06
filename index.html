@@ -1419,6 +1419,11 @@ function mm2T(a){return Math.round(a).toLocaleString("ja-JP")}
 function allowA(id,rt){return Math.floor(circ(id)*rt/100)}
 function rowById(id){for(var i=0;i<rows.length;i++){if(String(rows[i].id)===String(id))return rows[i]}return null}
 /* 開いた欄の頭を、画面の上から同じ位置にそろえる */
+/* 入力欄へ自動で進むときは、その欄が見えている範囲(キーボードの上)のまん中より少し上(上から42%)に来るように画面を動かす(3つのアプリで同じ) */
+function focusMid(el,sel){if(!el||el.offsetParent===null)return;try{el.focus({preventScroll:true})}catch(x){el.focus()}if(sel!==false){try{el.select()}catch(x){}}
+var rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches),box=el.closest(".f")||el,mv=function(){var vv=window.visualViewport,h=vv?vv.height:window.innerHeight,vt=vv?vv.offsetTop:0,r=box.getBoundingClientRect();
+var d=(r.top+r.height/2)-(vt+h*0.42);if(Math.abs(d)<8)return;window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:rm?"auto":"smooth"})};
+mv();setTimeout(mv,400)}
 function revealTop(el){if(!el)return;var off=(parseFloat(getComputedStyle(document.documentElement).paddingTop)||0)+12,y=window.scrollY+el.getBoundingClientRect().top-off,rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:Math.max(0,y),behavior:rm?"auto":"smooth"})}
 function afterClose(el){if(el&&el.getBoundingClientRect().top<0)revealTop(el)}
 
@@ -2238,7 +2243,7 @@ return '<button type="button" class="cpq" data-act="cpq" aria-expanded="false">�
 function cpqAdd(card,r){
 var v=function(q){var el=card.querySelector('[data-q="'+q+'"]');return el?String(el.value).trim():""};
 var name=v("name").slice(0,30),n=v("n").slice(0,20),id=parseFloat(v("id")),od=v("od");
-if(!(id>0)||id>2000){card.querySelector(".cpqm").textContent="内径(mm)を入れてください";var d=card.querySelector('[data-q="id"]');if(d)d.focus();return}
+if(!(id>0)||id>2000){card.querySelector(".cpqm").textContent="内径(mm)を入れてください";var d=card.querySelector('[data-q="id"]');if(d)focusMid(d);return}
 var c=null;if(name)(PJ.cp||[]).forEach(function(x){if(!c&&String(x.name||"").trim()===name)c=x});
 var fix=false;if(c){var emp=c.sz.filter(function(z){return !(parseFloat(z.id)>0)&&!String(z.n||"").trim()});if(emp.length)c.sz.splice(c.sz.indexOf(emp[0]),1);
 var same=null;c.sz.forEach(function(z){if(!same&&String(z.n||"").trim()===n)same=z});if(same){same.id=String(id);same.od=od;fix=true}else c.sz.push({n:n,od:od,id:String(id)})}
@@ -2359,12 +2364,12 @@ if(f){r[f]=e.target.value;
 if(f==="name"){var cb=$("chips").querySelector('[data-ci="'+rows.indexOf(r)+'"] .ct');if(cb)cb.textContent=r.name||((r.kk?"貫通":"配管")+(rows.indexOf(r)+1))}
 if(f==="k"){if(r.sz&&!pipeFind(r.k,r.sz))r.sz="";rerenderCard(r)}
 else if(f==="mt"||f==="kz"||f==="fr"||f==="sh"||f==="sl")rerenderCard(r)
-else if(f==="rt"){rerenderCard(r);if(r.rt==="m"){var mi=$("rows").querySelector('.rc[data-id="'+r.id+'"] [data-f="rtm"]');if(mi&&!String(r.rtm||"").trim())mi.focus()}}
+else if(f==="rt"){rerenderCard(r);if(r.rt==="m"){var mi=$("rows").querySelector('.rc[data-id="'+r.id+'"] [data-f="rtm"]');if(mi&&!String(r.rtm||"").trim())focusMid(mi)}}
 else if(f==="memo"){liveCard(card,r);mmSecUpd(card,r)}
 else if(f==="rtm"){liveCard(card,r);cdSecUpd(card,r);var w=card.querySelector(".rtw");if(w)w.textContent=rtMan(r)==null&&String(r.rtm||"").trim()!==""?"1〜100の数字を入れてください":""}
 else liveCard(card,r)}
 else if(g){var i=+e.target.getAttribute("data-i"),it=r.items[i];if(!it)return;it[g]=e.target.value;
-if(g==="t"){it.s="";if(it.t!=="other"){it.ty="";it.sz="";it.od=""}rerenderCard(r);var c2=$("rows").querySelector('.rc[data-id="'+r.id+'"] [data-i="'+i+'"][data-g="'+(it.t==="other"?"ty":"s")+'"]');if(c2)c2.focus()}
+if(g==="t"){it.s="";if(it.t!=="other"){it.ty="";it.sz="";it.od=""}rerenderCard(r);var c2=$("rows").querySelector('.rc[data-id="'+r.id+'"] [data-i="'+i+'"][data-g="'+(it.t==="other"?"ty":"s")+'"]');if(c2)focusMid(c2)}
 else liveCard(card,r)}
 else return;
 mark();save()}
@@ -2509,7 +2514,7 @@ function closeMenus(){Array.prototype.forEach.call(document.querySelectorAll(".r
 document.addEventListener("click",function(e){if(!e.target.closest(".rmw"))closeMenus()});
 /* 占積率の切り替えボタン */
 $("rows").addEventListener("click",function(e){var b=e.target.closest("[data-rtb]");if(!b)return;var card=b.closest(".rc"),r=card&&rowById(card.getAttribute("data-id"));if(!r)return;
-r.rt=b.getAttribute("data-rtb");rerenderCard(r);if(r.rt==="m"){var mi=$("rows").querySelector('.rc[data-id="'+r.id+'"] [data-f="rtm"]');if(mi&&!String(r.rtm||"").trim())mi.focus()}mark();save()});
+r.rt=b.getAttribute("data-rtb");rerenderCard(r);if(r.rt==="m"){var mi=$("rows").querySelector('.rc[data-id="'+r.id+'"] [data-f="rtm"]');if(mi&&!String(r.rtm||"").trim())focusMid(mi)}mark();save()});
 /* ケーブル1本のときの1.5倍ルール(配管ごとに切り替え) */
 $("rows").addEventListener("change",function(e){var c=e.target.closest("[data-c15]");if(!c)return;var card=c.closest(".rc"),r=card&&rowById(card.getAttribute("data-id"));if(!r)return;
 r.c15=c.checked;cdSecUpd(card,r);mark();save()});
@@ -2519,7 +2524,7 @@ var act=b.getAttribute("data-act"),i=rows.indexOf(r);
 if(act==="menu"){var mn=b.nextElementSibling,op=mn.hidden;closeMenus();mn.hidden=!op;b.setAttribute("aria-expanded",String(op));return}
 closeMenus();
 if(act==="tx"){nameEdit(r);return}
-if(act==="rtmadd"){r.rt="m";rerenderCard(r);var mi=$("rows").querySelector('.rc[data-id="'+r.id+'"] [data-f="rtm"]');if(mi)mi.focus();mark();save();return}
+if(act==="rtmadd"){r.rt="m";rerenderCard(r);var mi=$("rows").querySelector('.rc[data-id="'+r.id+'"] [data-f="rtm"]');if(mi)focusMid(mi);mark();save();return}
 if(act==="rtmx"){r.rt="32";r.rtm="";if(r.ft>1)r.ft=0;rerenderCard(r);mark();save();return}
 if(act==="kzp"){kzPick(r,card);return}
 if(act==="kmp"){kmPick(r);return}
@@ -2530,7 +2535,7 @@ if(act==="cdsec"){cdSecSet(!CDSEC);return}
 if(act==="mmsec"){mmSecSet(!MMSEC);if(MMSEC){var ta=card.querySelector('[data-f="memo"]');if(ta)ta.focus({preventScroll:true})}fitRows();return}
 if(act==="pk"){pkOpen(r,+b.getAttribute("data-i"),+b.getAttribute("data-st"));return}
 if(act==="c15i"){var sm=b.nextElementSibling,o2=sm.hidden;sm.hidden=!o2;b.setAttribute("aria-expanded",String(o2));return}
-if(act==="cpq"||act==="cpqx"){var fm=card.querySelector(".cpqf"),open=act==="cpq"&&fm.hidden;fm.hidden=!open;card.querySelector('[data-act="cpq"]').setAttribute("aria-expanded",String(open));if(open){card.querySelector(".cpqm").textContent="";var dn=card.querySelector(".cpqdone");if(dn)dn.remove();card.querySelector('[data-q="name"]').focus()}return}
+if(act==="cpq"||act==="cpqx"){var fm=card.querySelector(".cpqf"),open=act==="cpq"&&fm.hidden;fm.hidden=!open;card.querySelector('[data-act="cpq"]').setAttribute("aria-expanded",String(open));if(open){card.querySelector(".cpqm").textContent="";var dn=card.querySelector(".cpqdone");if(dn)dn.remove();focusMid(card.querySelector('[data-q="name"]'))}return}
 if(act==="cpqok"){cpqAdd(card,r);return}
 if(act==="tog"||act==="open"){var v=act==="open"?false:!r.cl;r.cl=v;card.classList.toggle("cl",v);var t=card.querySelector('[data-act="tog"]');t.setAttribute("aria-label",v?"ひらく":"たたむ");t.setAttribute("aria-expanded",String(!v));save();if(v)afterClose(card);else revealTop(card);return}
 if(act==="iadd"){/* 中身が空の行があればそこに入れる。なければ選び終わったときに行を足す */var ek=-1;r.items.forEach(function(x,k){if(ek<0&&x.t!=="other"&&!x.s)ek=k});pkOpen(r,ek,0);return}
@@ -2614,7 +2619,7 @@ m[k]=t.type==="checkbox"?t.checked:t.value;if(k==="name"||k==="no"){var h=t.clos
 $("kmList").addEventListener("change",function(e){var t=e.target;if(t.tagName!=="SELECT"&&t.type!=="checkbox")return;var i=t.getAttribute("data-km");if(i==null)return;var m=(PJ.km||[])[+i];if(!m)return;m[t.getAttribute("data-kf")]=t.type==="checkbox"?t.checked:t.value;kmChanged()});
 $("kmList").addEventListener("click",function(e){var b=e.target.closest("[data-kmdel]");if(!b)return;var i=+b.getAttribute("data-kmdel"),m=(PJ.km||[])[i];if(!m)return;
 if(!confirm("「"+kmName(m)+"」を削除しますか?(この工法を選んでいる貫通は、処理方法を選び直す必要があります)"))return;PJ.km.splice(i,1);renderKM();kmChanged()});
-$("kmAdd").addEventListener("click",function(){var mx=0;(PJ.km||[]).forEach(function(m){mx=Math.max(mx,+m.k.slice(1))});var m=kmDef();m.k="N"+(mx+1);PJ.km=(PJ.km||[]).concat([m]);renderKM();kmChanged();var it=$("kmList").querySelector('[data-ki="'+(PJ.km.length-1)+'"] [data-kf="name"]');if(it)it.focus()});
+$("kmAdd").addEventListener("click",function(){var mx=0;(PJ.km||[]).forEach(function(m){mx=Math.max(mx,+m.k.slice(1))});var m=kmDef();m.k="N"+(mx+1);PJ.km=(PJ.km||[]).concat([m]);renderKM();kmChanged();var it=$("kmList").querySelector('[data-ki="'+(PJ.km.length-1)+'"] [data-kf="name"]');if(it)focusMid(it)});
 /* 件名など */
 var PJF=[["pjName","name"],["pjDate","date"],["pjCo","co"],["pjBy","by"]];
 PJF.forEach(function(p){$(p[0]).addEventListener("input",function(){PJ[p[1]]=$(p[0]).value;save();renderPreview()})});
@@ -2716,7 +2721,7 @@ CUR=id;CONF=null;applyState(s.data);writeLocal();renderSites();closeSide();windo
 function addSite(data,name){var s={id:newId(),name:name||siteName(data),updated:Date.now(),data:data};SITES.push(s);queuePush(s.id);return s}
 function newSite(){
 var base={pj:{co:PJ.co||"",by:PJ.by||"",ppr:PJ.ppr,era:PJ.era,r15:PJ.r15}};
-var s=addSite(base,"無題");openSite(s.id);$("pjName").focus()}
+var s=addSite(base,"無題");openSite(s.id);focusMid($("pjName"))}
 function dupSite(id){var s=siteById(id);if(!s)return;if(id===CUR)s.data=snap();var d=clone(s.data||{});d.pj=d.pj||{};d.pj.name=(/^無題/.test(s.name)?"":s.name)+"(複製)";var n=addSite(d);openSite(n.id)}
 function delSite(id){
 SITES=SITES.filter(function(s){return s.id!==id});clearTimeout(pushT[id]);delete dirty[id];
