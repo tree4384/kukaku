@@ -799,6 +799,12 @@ body.km .conly{display:none!important}
 @media (prefers-reduced-motion:reduce){.cpkbg,.cpks{transition:none}}
 @media (min-width:760px){.cpk{align-items:center;justify-content:center}.cpks{width:420px;border-radius:16px;max-height:80vh}}
 html.cpkon,html.cpkon body{overflow:hidden}
+/* 選択画面は下から出さず、画面の真ん中に小さく出す(電圧降下アプリとそろえる。文字を入れる画面だけはキーボードがあるので下のまま) */
+.cpk:not(.ctx){align-items:center;justify-content:center;padding:16px}
+.cpk:not(.ctx) .cpks{width:min(100%,420px);border-radius:16px;max-height:min(72vh,600px);padding-bottom:0;transform:scale(.96);opacity:0;transition:transform .16s ease,opacity .16s ease}
+.cpk:not(.ctx).on .cpks{transform:none;opacity:1}
+.cpk.two:not(.ctx) .cpks{height:min(72vh,600px)}
+@media (prefers-reduced-motion:reduce){.cpk:not(.ctx) .cpks{transition:none}}
 .cpkh{display:grid;grid-template-columns:2.75rem minmax(0,1fr) 2.75rem;align-items:center;padding:8px 6px 4px}
 .cpkb{width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;background:none;color:var(--sub);border-radius:50%;cursor:pointer;padding:0}
 .cpkb svg{width:20px;height:20px}
@@ -2519,9 +2525,9 @@ if(act==="kzp"){kzPick(r,card);return}
 if(act==="kmp"){kmPick(r);return}
 if(act==="kmdi"){var kd=card.querySelector(".kmd"),o2=kd.hidden;kd.hidden=!o2;b.setAttribute("aria-expanded",String(o2));return}
 if(act==="opt"){var ok=b.getAttribute("data-k");optSet(OPTK===ok?"":ok);if(OPTK==="mm"){var ta=card.querySelector('[data-f="memo"]');if(ta)ta.focus({preventScroll:true})}return}
-if(act==="pksec"){pkSecSet(!PKSEC);if(PKSEC)revealTop(b);return}
-if(act==="cdsec"){cdSecSet(!CDSEC);if(CDSEC)revealTop(b);return}
-if(act==="mmsec"){mmSecSet(!MMSEC);if(MMSEC){revealTop(b);var ta=card.querySelector('[data-f="memo"]');if(ta)ta.focus({preventScroll:true})}fitRows();return}
+if(act==="pksec"){pkSecSet(!PKSEC);return}
+if(act==="cdsec"){cdSecSet(!CDSEC);return}
+if(act==="mmsec"){mmSecSet(!MMSEC);if(MMSEC){var ta=card.querySelector('[data-f="memo"]');if(ta)ta.focus({preventScroll:true})}fitRows();return}
 if(act==="pk"){pkOpen(r,+b.getAttribute("data-i"),+b.getAttribute("data-st"));return}
 if(act==="c15i"){var sm=b.nextElementSibling,o2=sm.hidden;sm.hidden=!o2;b.setAttribute("aria-expanded",String(o2));return}
 if(act==="cpq"||act==="cpqx"){var fm=card.querySelector(".cpqf"),open=act==="cpq"&&fm.hidden;fm.hidden=!open;card.querySelector('[data-act="cpq"]').setAttribute("aria-expanded",String(open));if(open){card.querySelector(".cpqm").textContent="";var dn=card.querySelector(".cpqdone");if(dn)dn.remove();card.querySelector('[data-q="name"]').focus()}return}
@@ -2822,7 +2828,7 @@ claimDevice(u.uid);switchStore(u.uid);
 COL=FBC.col(u.uid);setSync("saving");
 UNSUB=COL.onSnapshot(onRemote,function(){COL=null;UNSUB=null;setSync("err")})})
 }catch(e){COL=null;setSync("local")}}
-/* はじめて開いたときの見本(「例)」つき。消してから使う) */
+/* 前の版の見本(今は使っていない。はじめて開いたときは空の現場から始める。配管選定アプリとそろえる) */
 var EXAMPLE={v:1,pj:{},rows:[
 {name:"例) P-1",sec:"例) 計装盤 → FT-101",k:"G",rt:"32",items:[{t:"CVV",s:"2sq 4C",n:"2"},{t:"KPEVS",s:"1.25sq 2P",n:"3"}]},
 {name:"例) P-2",sec:"例) 中継端子箱 → TE-201",k:"E",rt:"48",items:[{t:"CVVS",s:"1.25sq 2C",n:"1"}]}]};
