@@ -2495,7 +2495,7 @@ return (r.mt==="AUTO"?'貫通物・区画・厚さ・開口形状から、使え
 function kmdHTML(r){var m=kmFind(r.mt);return kmdTxt(r)+'<span class="kma">'+(m?kmPgLink(m):'')+'<button type="button" class="pgb sub" data-klopen>適合工法一覧</button></span>'}
 function rowHTML(r,pos){var K=!!r.kk;
 return '<article class="rc'+(r.cl?' cl':'')+'" data-id="'+r.id+'">'+
-'<div class="rh">'+nmxHTML(r.name,r.sec,K?'貫通番号':'配管番号',K?'貫通位置':'区間・用途')+'<div class="rmw"><button type="button" class="mini rmb" data-act="menu" aria-expanded="false" aria-label="その他の操作">'+DOTS+'</button><div class="rmenu" hidden><button type="button" data-act="dup">複製する</button><button type="button" class="del" data-act="del">削除する</button></div></div><button type="button" class="mini tg" data-act="tog" aria-expanded="'+(!r.cl)+'" aria-label="'+(r.cl?'ひらく':'たたむ')+'">'+CHEV+'</button></div>'+
+'<div class="rh">'+nmxHTML(r.name,r.sec,K?'貫通番号':'配管番号',K?'貫通位置':'区間・用途')+'<div class="rmw"><button type="button" class="mini rmb" data-act="menu" aria-expanded="false" aria-label="その他の操作">'+DOTS+'</button><div class="rmenu" hidden><button type="button" data-act="dup" aria-label="複製">コピー</button><button type="button" class="del" data-act="del">削除</button></div></div><button type="button" class="mini tg" data-act="tog" aria-expanded="'+(!r.cl)+'" aria-label="'+(r.cl?'ひらく':'たたむ')+'">'+CHEV+'</button></div>'+
 '<button type="button" class="sum" data-act="open">'+sumText(r,pos-1)+'</button><div class="cbody">'+
 (K?kSecHTML(r):'')+
 '<div class="sec"><h3 class="shd"><span>'+(K?'貫通物(ケーブル・電線管)':'ケーブル')+'</span><span class="isum">'+isumHTML(r)+'</span></h3>'+
