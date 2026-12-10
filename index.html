@@ -1602,11 +1602,8 @@ function mm2T(a){return Math.round(a).toLocaleString("ja-JP")}
 function allowA(id,rt){return Math.floor(circ(id)*rt/100)}
 function rowById(id){for(var i=0;i<rows.length;i++){if(String(rows[i].id)===String(id))return rows[i]}return null}
 /* 開いた欄の頭を、画面の上から同じ位置にそろえる */
-/* 入力欄へ自動で進むときは、その欄が見えている範囲(キーボードの上)のまん中より少し上(上から42%)に来るように画面を動かす(3つのアプリで同じ) */
-function focusMid(el,sel){if(!el||el.offsetParent===null)return;try{el.focus({preventScroll:true})}catch(x){el.focus()}if(sel!==false){try{el.select()}catch(x){}}
-var rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches),box=el.closest(".f")||el,mv=function(){var vv=window.visualViewport,h=vv?vv.height:window.innerHeight,vt=vv?vv.offsetTop:0,r=box.getBoundingClientRect();
-var d=(r.top+r.height/2)-(vt+h*0.42);if(Math.abs(d)<8)return;window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:rm?"auto":"smooth"})};
-mv();setTimeout(mv,400)}
+
+function focusMid(el,sel){/* 2026-12-10 タイチの希望: 選んだあとや追加したあとに、入力欄へ勝手に進んでキーボードを出すのはやめた。欄が画面の外にあるときだけ、見える位置まで動かす(フォーカスはしない) */if(!el||el.offsetParent===null)return;var vv=window.visualViewport,h=vv?vv.height:window.innerHeight,r=el.getBoundingClientRect();if(r.top>=60&&r.bottom<=h-90)return;var rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);try{el.scrollIntoView({block:"center",behavior:rm?"auto":"smooth"})}catch(x){el.scrollIntoView()}}
 function revealTop(el){if(!el)return;var off=(parseFloat(getComputedStyle(document.documentElement).paddingTop)||0)+12,y=window.scrollY+el.getBoundingClientRect().top-off,rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:Math.max(0,y),behavior:rm?"auto":"smooth"})}
 function afterClose(el){if(el&&el.getBoundingClientRect().top<0)revealTop(el)}
 
@@ -2772,10 +2769,10 @@ if(act==="rtmx"){r.rt="32";r.rtm="";if(r.ft>1)r.ft=0;rerenderCard(r);mark();save
 if(act==="kzp"){kzPick(r,card);return}
 if(act==="kmp"){kmPick(r);return}
 if(act==="kmdi"){var kd=card.querySelector(".kmd"),o2=kd.hidden;kd.hidden=!o2;b.setAttribute("aria-expanded",String(o2));return}
-if(act==="opt"){var ok=b.getAttribute("data-k");optSet(OPTK===ok?"":ok);if(OPTK==="mm"){var ta=card.querySelector('[data-f="memo"]');if(ta)ta.focus({preventScroll:true})}return}
+if(act==="opt"){var ok=b.getAttribute("data-k");optSet(OPTK===ok?"":ok);if(OPTK==="mm"){/* 備考を開いても勝手にキーボードは出さない */}return}
 if(act==="pksec"){pkSecSet(!PKSEC);return}
 if(act==="cdsec"){cdSecSet(!CDSEC);return}
-if(act==="mmsec"){mmSecSet(!MMSEC);if(MMSEC){var ta=card.querySelector('[data-f="memo"]');if(ta)ta.focus({preventScroll:true})}fitRows();return}
+if(act==="mmsec"){mmSecSet(!MMSEC);if(MMSEC){/* 備考を開いても勝手にキーボードは出さない */}fitRows();return}
 if(act==="pk"){pkOpen(r,+b.getAttribute("data-i"),+b.getAttribute("data-st"));return}
 if(act==="c15i"){var sm=b.nextElementSibling,o2=sm.hidden;sm.hidden=!o2;b.setAttribute("aria-expanded",String(o2));return}
 if(act==="cpq"||act==="cpqx"){var fm=card.querySelector(".cpqf"),open=act==="cpq"&&fm.hidden;fm.hidden=!open;card.querySelector('[data-act="cpq"]').setAttribute("aria-expanded",String(open));if(open){card.querySelector(".cpqm").textContent="";var dn=card.querySelector(".cpqdone");if(dn)dn.remove();focusMid(card.querySelector('[data-q="name"]'))}return}
