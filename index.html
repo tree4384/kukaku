@@ -1326,7 +1326,7 @@ return h+'</div>'}
 <p class="konly"><b>鋼製スリーブを両側1m以上出す</b>は、同じ七号イの扱いで、スリーブを区画の両側に1m以上突き出すと、スリーブの中の条件は問われません(国土交通省 令和2年度建築基準整備促進事業 P13の資料)。スリーブの管種が鋼管(厚鋼・薄鋼・ねじなし)のときOKにします。</p>
 <p class="konly"><b>告示1422号</b>は、七号ロの平成12年建設省告示第1422号で、配電管は難燃材料または硬質塩化ビニルで、肉厚5.5mm以上・外径90mm未満(防火構造〜2時間耐火で同じ)。肉厚はVPがJIS K 6741の厚さ、VEはJIS C 8430の外径と内径から求めた値です。外径の表の値未満のVPは、肉厚が足りなくても同じ性能として扱う運用(日本建築行政会議「建築設備設計・施工上の運用指針」)があるため、それによる判定も選べます(使えるかは特定行政庁・確認検査機関に確認してください)。内部に電線を入れない予備配管は、管の先端を密閉します。</p>
 <p class="konly"><b>メーカーの認定工法</b>は、古河テクノマテリアル・因幡電機産業・積水化学工業(フィブロック)・日東化成工業(プラシール)・未来工業の電気用の工法を、メーカーのホームページ・仕様書・カタログと日建連の設備工事情報シートの値で入れています(2026年11月に調べた値)。区画の種類(RC・ALC壁・中空壁・片壁・RC・ALC床)、開口形状(丸穴・角穴)、丸穴の最大径と製品の適用穴径、角穴の最大面積、占積率の上限、区画の厚さ、通せるケーブルの太さ・電線管の種類と太さで判定し、結果の「使える認定工法の候補」に並べます。丸穴の大きさはスリーブの外径で比べ、占積率はスリーブの内径で計算します(開口面積で計算するより安全側)。角穴は入れた幅×高さで計算します。製品の改良や認定の更新で条件が変わることがあるので、採用する前に必ず最新の認定書・施工要領書で確認してください。販売終了(在庫限り)の工法は、自動選定では今の製品の後に回します。廃番で認定が使えなくなった工法は、一覧には残しますが候補には出しません。メーカーの資料で条件(開口・占積率・通せる物)が読み取れなかった工法は「条件未登録」として一覧にだけ載せ(認定書を見て「工法を追加」で登録すると判定できます)、日本消防設備安全センターの評定(共住区画用)は「消防評定」として一覧にだけ載せます。45分準耐火だけの工法は、耐火時間が1時間以上の区画では使えないと判定します。</p>
-<p class="konly"><b>スリーブ種別</b>は、丸穴で使うスリーブ(躯体開口・金属管(鋼製スリーブ)・塩ビ管(塩ビスリーブ))を決めておく欄です。決めると、そのスリーブが使える工法だけを候補・選択欄に出し、結果もそのスリーブで判定します。自動選定なら、工法の認定で使えるスリーブを全部並べます。工法ごとに使えるスリーブは、メーカーの資料で確認できたものだけ入れています(書いていない工法は躯体開口)。鋼製スリーブは厚鋼電線管で選びます。スリーブ種別を決めると、続けて<b>開口のサイズ</b>(躯体開口は穴径、スリーブはサイズ)も決められます。決めると、どの処理方法もそのサイズで判定します(すでに開いている穴やスリーブを確かめるとき)。「自動」なら入る一番小さいサイズを選びます。</p>
+<p class="konly"><b>スリーブ種別</b>は、丸穴で使うスリーブ(躯体開口・金属管(鋼製スリーブ)・塩ビ管(塩ビスリーブ))を決めておく欄です。決めると、そのスリーブが使える工法だけを候補・選択欄に出し、結果もそのスリーブで判定します。自動選定なら、工法の認定で使えるスリーブを全部並べます。工法ごとに使えるスリーブは、メーカーの資料で確認できたものだけ入れています(書いていない工法は躯体開口)。鋼製スリーブは厚鋼電線管で選びます。スリーブ種別を決めると、続けて<b>開口のサイズ</b>(躯体開口は穴径、スリーブはサイズ)も決められます(躯体開口はφ50・65・75・100・125・150・175・200・250・300の切りのいい穴径から)。決めると、どの処理方法もそのサイズで判定します(すでに開いている穴やスリーブを確かめるとき)。「自動」なら入る一番小さいサイズを選びます。</p>
 <p class="konly"><b>登録した認定工法</b>は、入れた条件(区画・耐火時間・開口形状・最大径や最大面積・占積率の上限・最小厚さ・通せる物・最大外径)で同じように判定します。</p>
 <p class="konly"><button type="button" class="pka" data-klopen>工法一覧をひらく</button> 工法ごとの条件(区画・開口・占積率・厚さ・通せる物)と、メーカーのページへのボタンがあります。</p>
 <p class="konly"><b>すき間</b>は、どの方法でもモルタルその他の不燃材料で埋めます(令第112条第20項)。</p>
@@ -1674,6 +1674,8 @@ var KM_SL={"F-RXMB-W":{w:"n",h:"ns"},"S-NEO-W":"nsv","S-NEO-F":"nsv","S-NEO-W2":
 KM_MK.forEach(function(m){m.sl=KM_SL[m.k]||"n"});
 var KSL_K={s:["G"],v:["VP","VU"],n:["HOLE"]},KSL_T={n:"躯体開口",s:"鋼製スリーブ",v:"塩ビスリーブ"};
 /* 最初の条件で決めた開口のサイズ(丸穴でスリーブ種別を決めたときだけ)。r.ko="管種:サイズ"(例 "HOLE:φ100"・"G:G54"・"VP:VP100")、空欄は自動(入る一番小さいサイズ)。2026-12-13 */
+/* 躯体開口のサイズを選ぶときは、実際に抜く切りのいい穴径だけ出す(コア抜き・スリーブの呼びに合わせる。計算の「自動」は今までどおり5mmきざみの最小) */
+var HOLE_R=[50,65,75,100,125,150,175,200,250,300];function kRound(K,p){return K!=="HOLE"||HOLE_R.indexOf(p[2])>=0}
 function kFix(r){if(!r||!r.kk||r.sh==="r"||!r.sl||!r.ko||!KSL_K[r.sl])return null;var i=String(r.ko).indexOf(":"),K=String(r.ko).slice(0,i),nm=String(r.ko).slice(i+1);if(i<1||KSL_K[r.sl].indexOf(K)<0||!PIPE[K])return null;var p=pipeFind(K,nm);return p?{K:K,p:p}:null}
 /* 貫通ごとの「スリーブ種別」(空欄は自動選定) */
 var KSL_SEL=[["","指定なし(認定範囲すべて)"],["n","躯体開口(スリーブなし)"],["s","金属管(鋼製スリーブ)"],["v","塩ビ管(塩ビスリーブ)"]],KSL_U={n:"躯体開口(スリーブなし)",s:"金属管(鋼製スリーブ)",v:"塩ビ管(塩ビスリーブ)"};
@@ -1883,10 +1885,10 @@ if(!add)return;o.pipes=out;o.slk=out.map(function(q){return q.K});o.comp=true}
 /* 工法で使えるスリーブの結果を、外径の小さい順に(一番小さいものが先頭) */
 function kOptSort(a){return a?a.slice().sort(function(x,y){return (pipeOD(x.p)||x.p[2])-(pipeOD(y.p)||y.p[2])}):null}
 /* 処理方法を選んだ貫通の、スリーブのサイズの選択欄。判定がOKになるサイズだけ出す(占積率・開口の最大・適用穴径・並び)。最小サイズに「(最小)」 */
-function kSzSel(o,q){var m=o.km,C=kmCond(m)||{},mn=(q.minp||q.p)[0],nos=q.K==="HOLE",dm=nos&&C.dmaxN?C.dmaxN:C.dmax;
-var L=PIPE[q.K].l.filter(function(p){if(p[0]===q.p[0])return true;var f=o.total/circ(p[2])*100;return f<=o.rt+1e-9&&!kSlvWhy(o,{K:q.K},m,p,f).length});
+function kSzSel(o,q){var m=o.km,C=kmCond(m)||{},mn=q.fix?(q.min0?q.min0[0]:null):(q.minp||q.p)[0],nos=q.K==="HOLE",dm=nos&&C.dmaxN?C.dmaxN:C.dmax;
+var L=PIPE[q.K].l.filter(function(p){if(p[0]===q.p[0]||p[0]===mn)return true;if(!kRound(q.K,p))return false;var f=o.total/circ(p[2])*100;return f<=o.rt+1e-9&&!kSlvWhy(o,{K:q.K},m,p,f).length});
 /* 見た目は「VP65 ▾」の小さな枠。上に透明の選択欄を重ねて、タップで選べるようにする(iPhoneの拡大を防ぐ16pxの文字でも表が広がらない) */
-return '<label class="kszw'+(q.usr?' kszu':'')+'"><b>'+esc(q.p[0])+'</b><span class="kszc" aria-hidden="true">▾</span><select class="kszs" data-ksz="'+q.K+'" aria-label="'+esc(kSlLbl(q.K))+'のサイズ(今は'+esc(q.p[0])+')">'+L.map(function(p){return '<option value="'+esc(p[0])+'"'+(p[0]===q.p[0]?' selected':'')+'>'+esc(p[0])+(p[0]===mn?'(最小)':'')+'</option>'}).join("")+'</select></label>'+(q.usr?'<span class="kszm">最小 '+esc(mn)+'</span>':'')}
+return '<label class="kszw'+(q.usr?' kszu':'')+'"><b>'+esc(q.p[0])+'</b><span class="kszc" aria-hidden="true">▾</span><select class="kszs" data-ksz="'+q.K+'" aria-label="'+esc(kSlLbl(q.K))+'のサイズ(今は'+esc(q.p[0])+')">'+L.map(function(p){return '<option value="'+esc(p[0])+'"'+(p[0]===q.p[0]?' selected':'')+'>'+esc(p[0])+(p[0]===mn?'(最小)':'')+'</option>'}).join("")+'</select></label>'+(q.usr&&mn&&mn!==q.p[0]?'<span class="kszm">最小 '+esc(mn)+'</span>':'')}
 /* 工法の短い名前(結果の表のスリーブ欄に添える) */
 function kmShort(m){return isMK(m)?m.pr+" "+m.no:kmName(m)}
 function calcRow1(r,opt){opt=opt||{};
@@ -1924,7 +1926,7 @@ o.pipes.forEach(function(q){if(geo&&q.p&&kSlvWhy(o,q).length){var p2=kPick(o,mm,
 /* 処理方法を選んだ貫通で、スリーブのサイズを選んでいるときは、そのサイズで判定する(最小サイズは q.minp に残す) */
 var us=!opt.probe&&r.mt!=="AUTO"&&r.ksz&&r.ksz[q.K]&&!(fx&&fx.K===q.K)?pipeFind(q.K,r.ksz[q.K]):null;if(us&&q.p&&us[0]!==q.p[0]){q.minp=q.p;q.p=us;q.Ai=circ(us[2]);q.allow=allowA(us[2],o.rt);q.fill=o.total/q.Ai*100;q.usr=true}
 /* 最初の条件で開口のサイズを決めているときは、どの処理方法でもそのサイズで判定する(入る一番小さいサイズは q.minp に残す) */
-if(fx&&fx.K===q.K){if(q.p&&q.p[0]!==fx.p[0])q.minp=q.p;q.p=fx.p;q.Ai=circ(fx.p[2]);q.allow=allowA(fx.p[2],o.rt);q.fill=o.total/q.Ai*100;q.usr=true;q.fix=true}
+if(fx&&fx.K===q.K){q.min0=q.p||null;if(q.p&&q.p[0]!==fx.p[0])q.minp=q.p;q.p=fx.p;q.Ai=circ(fx.p[2]);q.allow=allowA(fx.p[2],o.rt);q.fill=o.total/q.Ai*100;q.usr=true;q.fix=true}
 q.kw=kSlvWhy(o,q);if(q.usr&&q.fill>o.rt+1e-9&&!q.kw.some(function(w){return /占積率/.test(w)}))q.kw.push("占積率"+q.fill.toFixed(1)+"%が上限"+o.rt+"%を超える");
 q.kok=!!q.p&&!o.kw.length&&!q.kw.length;if(q.kok&&o.slk.indexOf(q.K)>=0)any=true});o.kok=any}
 o.ok=o.ok&&o.kok;if(!opt.probe)o.cands=kCandsAuto(r)}
@@ -2666,7 +2668,7 @@ gpOpen({names:["区画種別","耐火時間","開口形状","スリーブ","サ�
 count:function(v){return v[2]==="r"?3:v[3]?5:4},title:["区画種別","耐火時間","開口形状","スリーブ種別","開口のサイズ"],
 crumb:function(k,v,vs){return k===0?KZ(v):k===1?kfrText(v):k===2?(v==="r"?"角穴":"丸穴"):k===3?(KSL_SEL.filter(function(x){return x[0]===v})[0]||KSL_SEL[0])[1].replace(/\(.*\)$/,""):(KO(vs)?KO(vs).slice(KO(vs).indexOf(":")+1):"自動")},
 sub:function(k,v){return k===0?"":[KZ(v[0]),k>1?kfrText(v[1]):"",k>2?(v[2]==="r"?"角穴":"丸穴"):"",k>3?KSL_T[v[3]]:""].filter(Boolean).join(" ・ ")},
-list:function(k,v){if(k===4){var mn=null;return [{g:"",it:[["","自動(入る一番小さいサイズ)",tot?"占積率の上限"+lim+"%以下で選ぶ":""]]}].concat(KSL_K[v[3]].map(function(K){return {g:kSlLbl(K).replace(/\(.*\)$/,"")+(K==="HOLE"?"(穴径)":"("+PIPE[K].s+")"),it:PIPE[K].l.map(function(p){var f=tot?tot/circ(p[2])*100:null,ok=f!=null&&f<=lim+1e-9,first=ok&&mn!==K;if(first)mn=K;
+list:function(k,v){if(k===4){var mn=null;return [{g:"",it:[["","自動(入る一番小さいサイズ)",tot?"占積率の上限"+lim+"%以下で選ぶ":""]]}].concat(KSL_K[v[3]].map(function(K){return {g:kSlLbl(K).replace(/\(.*\)$/,"")+(K==="HOLE"?"(穴径)":"("+PIPE[K].s+")"),it:PIPE[K].l.filter(function(p){return kRound(K,p)||K+":"+p[0]===KO(v)}).map(function(p){var f=tot?tot/circ(p[2])*100:null,ok=f!=null&&f<=lim+1e-9,first=ok&&mn!==K;if(first)mn=K;
 return [K+":"+p[0],p[0],f==null?"":"占積率 "+f.toFixed(1)+"%"+(first?" ・ 入る一番小さいサイズ":ok?"":" ・ 上限"+lim+"%を超える")]})}}))}
 return [{g:"",it:(k===0?KM_KZ:k===1?KM_FR:k===2?KM_SH:KSL_SEL).map(function(x){return [x[0],x[1],""]})}]},
 done:function(v){r.kz=v[0];r.fr=v[1];r.sh=v[2];if(v[2]!=="r"){r.sl=v[3];r.ko=KO(v)}rerenderCard(r);mark();save()}})}
