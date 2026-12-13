@@ -10,7 +10,8 @@
 
 - バックアップページ: https://claude.ai/artifact/Rzjzq7G4T7dycu5ozNWEAi
 - このリポジトリの key: `kukaku` / アプリ名: `区画貫通選定アプリ`
-- ほかのアプリ: tree4384/vd-calc(電圧降下アプリ)・tree4384/conduit(配管選定アプリ)
+- 4つのアプリ: tree4384/vd-calc(電圧降下アプリ)・tree4384/conduit(配管選定アプリ)・tree4384/kukaku(区画貫通選定アプリ)・tree4384/photo-ledger(施工写真台帳)
+- ArtifactData(file_path渡し)が使えないセッションでは、Google Drive の create_file に base64Content を「sha256:<ハッシュ>:<zipの絶対パス>」のファイル参照で渡して「電気/アプリ」フォルダへ直接上げる(中身は書き写さない)。そのあと同じアプリの古いzipはゴミ箱へ。
 
 手順(push したあと):
 1. 下のスクリプトで zip を作り、ページのデータ置き場に入れる JSON を作る(REPO_DIR はこのリポジトリのパス)。
@@ -24,7 +25,7 @@
 zip の中身を書き写して Googleドライブに直接アップロードしないこと(1文字でも間違えると壊れたファイルが黙って保存されるため)。
 
 ```bash
-set -e; KEY=kukaku; APP=区画貫通選定アプリ; REPO_DIR=/home/claude/kukaku
+set -e; KEY=kukaku; APP=区画貫通選定アプリ; REPO_DIR=${REPO_DIR:-$(git rev-parse --show-toplevel)}  # このリポジトリの中で実行する(場所は環境で /home/claude/… や /home/user/… に変わる)
 W=$(mktemp -d); SHA=$(git -C $REPO_DIR rev-parse HEAD)
 WHEN=$(TZ=Asia/Tokyo git -C $REPO_DIR log -1 --date=format-local:'%Y-%m-%d_%H%M' --format=%cd); MSG=$(git -C $REPO_DIR log -1 --format=%s)
 git -C $REPO_DIR archive --format=zip -9 --prefix=$KEY/ -o $W/b.zip HEAD
@@ -73,3 +74,8 @@ PY
 - 配管のタブのバー(.rnav)と配管のカードの入れ物(#rows)は1枚につなげて、間はうすい線。
 - 「＋ ○○を追加」(.iadd / .madd / .rtadd / .cpq / .kmadd)は、文字だけだと分かりにくいので、うすく色のついたボタンにしている(ds-dash。2026-12-10)。
 - 条件・補正・選定条件・比較管種・備考の切り替え(.optc)には、文字の右に開閉のマーク(閉じている=下向き、開いている=上向き。.optc b::after)を付けている(2026-12-10)。
+
+## 開閉マーク・チェックのやり方(2026-12-13)
+- 「たたむ」「閉じる」(.secx)の ▲ の文字はやめて、.optc と同じ開閉マーク(くの字。上向き)を CSS(ds-dash の .secx::after)で文字の右に付けた。4つのアプリで同じ。写真台帳の「開く / 閉じる」(.gfold・#kbLTgT)も同じマーク(閉じている=下向き)。▲▼ の文字はもう使わない。
+- 電圧降下: こう長の欄(.lenf)はせまいので「入力してください」を1行に収める(.cabline .lenf>.needm)。
+- 総チェックのやり方: ①index.html の中の script を全部 node --check、②4つのアプリの `<style id="ds">`・`<style id="ds-dash">`・`<script id="ds-dash-js">` を比べる(違ってよいのはアクセント色と、電圧降下だけの .ccp の段)、③Playwright(iPhone 13・広い画面・ダーク)で開いて、見えているボタンを順に押して JS のエラーが出ないか、④ケーブルを選んで「計算」まで通す。
