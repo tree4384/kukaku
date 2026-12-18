@@ -274,7 +274,8 @@ td.ng{font-weight:700}
 /* ===== 現場一覧(サイドバー)。広い画面は左に固定、狭い画面は引き出し ===== */
 #side{position:fixed;left:0;top:0;bottom:0;width:276px;z-index:40;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:12px;transform:translateX(-105%);transition:transform .2s ease}
 #side.open{transform:none;box-shadow:0 0 0 100vmax rgba(8,14,22,.38)}
-@media (prefers-reduced-motion:reduce){#side{transition:none}}
+#side:not(.open){visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
+@media (prefers-reduced-motion:reduce){#side,#side:not(.open){transition:none}}
 .shd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .shd h2{margin:0;font-size:.95rem}
 .sx{font:inherit;border:0;background:none;color:var(--sub);cursor:pointer;padding:6px 8px;border-radius:8px}
@@ -313,6 +314,7 @@ td.ng{font-weight:700}
 .sbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:1280px){
 #side{transform:none;box-shadow:none}
+#side:not(.open){visibility:visible}
 body{padding-left:calc(276px + 20px)}
 .sbtn,#sClose{display:none}
 }
