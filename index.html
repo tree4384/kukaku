@@ -613,6 +613,8 @@ body.km .conly{display:none!important}
 .pgb:hover{background:var(--brb)}
 .pgb.sub{border-color:var(--line);color:var(--sub)}
 .pgb.sub:hover{border-color:var(--acc);color:var(--acc)}
+.pgb.pgi{padding:3px 6px;margin-left:5px;font-size:.72rem}
+.kjl{white-space:nowrap}
 .sttag{display:inline-block;font-size:.7rem;font-weight:700;line-height:1.5;padding:0 6px;border-radius:4px;margin-left:5px;vertical-align:1px;background:var(--head);color:var(--sub);white-space:nowrap}
 .sttag.old{background:var(--ng);color:#fff}
 .sttag.ref,.sttag.hyo{background:var(--head);color:var(--sub);border:1px dashed var(--sub)}
@@ -1748,12 +1750,17 @@ var KM_PG=[[/^F-RXMB/,"https://www.furukawa-ftm.com/bousai/product/denki/rxmb/"]
 [/^F-RM/,"https://www.furukawa-ftm.com/bousai/product/denki/rxb-2/","後継品(ロクマックス)のページ"],
 [/^I-IKD/,"https://www.inaba.co.jp/abaniact/taikax/products/ikd-n/"],
 [/^I-IKX/,"https://www.inaba.co.jp/abaniact/taikax/products/ikx/"],
-[/^I-IRBS/,"https://www.inaba-denko.com/ja/taikax","シリーズのページ"],
-[/^I-IK[GS]/,"https://www.inaba.co.jp/abaniact/taikax/uploads/taikax_denki_2024-25.pdf","メーカーのカタログ(PDF)"],
+[/^I-IRBS/,"https://www.inaba-denko.com/ja/product/detail/1430140000"],
+[/^I-IKG/,"https://www.inaba.co.jp/abaniact/taikax/products/ikg/"],
+[/^I-IKS/,"https://www.inaba.co.jp/abaniact/taikax/products/iks-n/"],
 [/^S-PF/,"https://www.sekisui.co.jp/fp/products/pfcd.html"],
 [/^S-NEO/,"https://www.sekisui.co.jp/fp/products/neo.html"],
+[/^S-RACK/,"https://www.sekisui.co.jp/fp/products/proselect.html"],
 [/^M-TS/,"https://www.mirai.co.jp/product/taika/detail-taikasule.html","","old"]];
-KM_MK.forEach(function(m){for(var i=0;i<KM_PG.length;i++){var g=KM_PG[i];if(g[0].test(m.k)){m.pg=g[1];if(g[2])m.pgl=g[2];if(g[3])m.st=g[3];return}}m.pg=m.url;m.pgl="メーカーの工法ページ"});
+KM_MK.forEach(function(m){for(var i=0;i<KM_PG.length;i++){var g=KM_PG[i];if(g[0].test(m.k)){m.pg=g[1];if(g[2])m.pgl=g[2];if(g[3])m.st=g[3];return}}m.pg=m.url;if(/^N-/.test(m.k))m.pgl="メーカーの工法ページ"});
+/* 出典のカタログPDFはなくなった(404)ので、出典の資料のボタンは出さない(メーカーのページと同じにする) */
+/* 出典のリンクが切れているもの(因幡の旧カタログPDF・日建連の情報シート 01-B-07。2026-12 に確認)は、メーカーのページに付け替える */
+KM_MK.forEach(function(m){if(m.url&&/taikax_denki_2024-25\.pdf$|jfcc_setsubi\/sheet\/pdf\/01-B-07\.pdf$/.test(m.url)&&m.pg)m.url=m.pg});
 /* 使えるスリーブ: n 躯体開口(スリーブなし)、s 鋼製スリーブ、v 塩ビスリーブ。メーカーの資料で確認できたものだけ入れる。
    書いていない工法は躯体開口(安全側)。区画で違うときは {w:..,h:..} */
 var KM_SL={"F-RXMB-W":{w:"n",h:"ns"},"S-NEO-W":"nsv","S-NEO-F":"nsv","S-NEO-W2":"ns","N-1158":"nv","N-1160":"nv","F-SPOT-W":{w:"n",h:"s"},"F-PRW-W":{w:"n",h:"s"},
@@ -1781,6 +1788,12 @@ function kSlShort(K){return K==="HOLE"?"躯体開口":(STEEL.indexOf(K)>=0?"鋼�
 var EXT_SVG='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5H2.5v7h7V7M7 2.5h2.5V5M9.5 2.5 5.5 6.5"/></svg>';
 /* メーカーのページに飛ぶボタン */
 function kmPgLink(m){if(!isMK(m)||!m.pg)return "";return '<a class="pgb" href="'+esc(m.pg)+'" target="_blank" rel="noopener">'+esc(m.pgl||"メーカーのページ")+EXT_SVG+'</a>'}
+/* マークだけの小さいリンク(候補の一覧の工法名の横) */
+function kmPgIcon(m){if(!isMK(m)||!m.pg)return "";var t=m.pr+"の"+(m.pgl||"メーカーのページ");return '<a class="pgb pgi" href="'+esc(m.pg)+'" target="_blank" rel="noopener" aria-label="'+esc(t)+'" title="'+esc(t)+'">'+EXT_SVG+'</a>'}
+/* 処理方法が自動選定のときは、最後の計算でおすすめになった工法のメーカーのページ */
+function kmAutoM(r){if(r.mt!=="AUTO")return null;var st=$("stale");if(st&&!st.hidden)return null;/* 入力を変えて計算がまだのときは、前のおすすめのリンクを出さない */for(var i=0;i<LASTOS.length;i++){var o=LASTOS[i];if(o&&o.r&&o.r.id===r.id)return !o.err&&o.km&&isMK(o.km)?o.km:null}return null}
+function kmBarLink(r){var m=r.mt==="AUTO"?kmAutoM(r):kmFind(r.mt);if(!m)return "";var a=kmPgLink(m);if(r.mt==="AUTO"&&a)a=a.replace('<a class="pgb"','<a class="pgb" data-kmauto aria-label="'+esc("おすすめの工法("+m.pr+")の"+(m.pgl||"メーカーのページ"))+'" title="'+esc("おすすめ: "+m.pr)+'"');return a}
+function kmBarSync(){if(APPM!=="k")return;rows.forEach(function(r){if(!r.kk||r.mt!=="AUTO")return;var c=$("rows").querySelector('.rc[data-id="'+r.id+'"]');if(!c)return;c.querySelectorAll(".kmbar,.kmd .kma").forEach(function(b){var a=b.querySelector("a.pgb:not(.sub)");if(a)a.remove();var h=kmBarLink(r);if(h)b.insertAdjacentHTML("afterbegin",h)})})}
 function kmUse(m){return !m.st||m.st==="eol"}
 var KM_STT={old:"廃番",eol:"在庫限り",ref:"条件未登録",hyo:"消防評定"};
 function kmStTag(m){return m&&m.st?'<span class="sttag '+m.st+'">'+(KM_STT[m.st]||"")+'</span>':""}
@@ -2046,7 +2059,7 @@ return '<tr><td><b>'+esc(ty)+'</b></td><td>'+esc(sz)+'</td><td class="n">'+esc(x
 function fillBar(q,rt){var w=Math.min(100,q.fill);return '<span class="fb" style="--rt:'+rt+'%" aria-hidden="true"><i style="width:'+w.toFixed(1)+'%"></i></span>'}
 function kWhyAll(o,q){return (o.kw||[]).concat(q&&q.kw?q.kw:[])}
 /* 計算結果の、処理方法の判定 */
-function kHead(o){var r=o.r;return '<b>処理方法'+(o.auto?'(自動選定)':'')+'</b> '+esc(kmName(o.km))+'<span class="dim"> ・ '+esc(kzText(r.kz))+(kmNum(r.kt)?' '+kmNum(r.kt)+'mm':'')+' ・ '+esc(kfrText(r.fr))+' ・ '+(r.sh==="r"?'角穴':'丸穴'+(r.sl?'('+KSL_U[r.sl]+')':'')+(kFix(r)?' '+kFix(r).p[0]+'(指定)':''))+'</span>'}
+function kHead(o){var r=o.r;return '<b>処理方法'+(o.auto?'(自動選定)':'')+'</b> '+esc(kmName(o.km))+'<span class="dim"> ・ '+esc(kzText(r.kz))+(kmNum(r.kt)?' '+kmNum(r.kt)+'mm':'')+' ・ '+esc(kfrText(r.fr))+' ・ '+(r.sh==="r"?'角穴':'丸穴'+(r.sl?'('+KSL_U[r.sl]+')':'')+(kFix(r)?' '+kFix(r).p[0]+'(指定)':''))+'</span>'+(o.km&&isMK(o.km)&&o.km.pg?' <span class="kjl">'+kmPgLink(o.km)+'</span>':'')}
 function kJudgeBox(o){var r=o.r,w=o.kw||[],head=kHead(o);
 if(o.err)return '<div class="kjr">'+head+'</div>';
 if(w.length)return '<div class="kjr ng">'+head+'<br><span class="ng"><b>NG</b></span><ul>'+w.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>'+kCandHTML(o);
@@ -2066,7 +2079,7 @@ if(c.opts&&c.opts.length)cell=c.opts.map(function(x,k){return '<span class="kco'
 else if(b&&b.need)cell='<span class="kco kco1"><span>'+esc("開口"+(b.need/1e6).toFixed(3)+"m²以上")+'</span></span>'+(o.rect&&o.rect.w?'<span class="kcs">'+esc("幅"+o.rect.w+"なら高さ"+Math.ceil(b.need/o.rect.w/5)*5+"mm以上")+'</span>':'');
 if(c.opts&&c.opts.some(function(x){return x.K!=="HOLE"}))cell+='<button type="button" class="kcszb" data-kcsz="'+esc(m.k)+'" aria-expanded="false">配管サイズ一覧</button>';
 var id="kc"+o.r.id+"-"+(NG?"n":"o")+i,nm=isMK(m)?m.pr:kmName(m),sub=isMK(m)?m.mk+" ・ "+m.no:isUser(m)?"登録した工法":"法令による方法";
-return '<tr class="kcr'+(cur(c)?' kcsel':'')+'" tabindex="0" role="button" aria-expanded="false" aria-controls="'+id+'"><td class="kcn"><b>'+esc(nm)+'</b>'+kmStTag(m)+(cur(c)?' <span class="kcur">'+(o.auto?'おすすめ':'選択中')+'</span>':'')+'<span class="kcs">'+esc(sub)+'</span>'+(NG?'':'<span class="kcs kcmx">'+esc(kLimT(c)+(mx?" ・ "+mx:""))+'</span>')+'<span class="kcmore">条件を見る</span></td>'+
+return '<tr class="kcr'+(cur(c)?' kcsel':'')+'" tabindex="0" role="button" aria-expanded="false" aria-controls="'+id+'"><td class="kcn"><b>'+esc(nm)+'</b>'+kmPgIcon(m)+kmStTag(m)+(cur(c)?' <span class="kcur">'+(o.auto?'おすすめ':'選択中')+'</span>':'')+'<span class="kcs">'+esc(sub)+'</span>'+(NG?'':'<span class="kcs kcmx">'+esc(kLimT(c)+(mx?" ・ "+mx:""))+'</span>')+'<span class="kcmore">条件を見る</span></td>'+
 (NG?'<td class="kcw">'+esc(c.why[0]||"条件に合わない")+(c.why.length>1?' <span class="dim">ほか'+(c.why.length-1)+'件</span>':'')+'</td>':
 '<td class="kcb">'+cell+'</td>')+'<td class="kcbt">'+(NG?'':cur(c)&&!o.auto?'<span class="kcon">選択中</span>':'<button type="button" class="kcset" data-kmset="'+esc(m.k)+'" aria-label="'+esc(nm)+'を処理方法にする">選ぶ</button>')+'</td></tr>'+
 '<tr class="kcx" id="'+id+'" hidden><td colspan="3">'+kCandDetail(o,c,cur(c))+'</td></tr>'+(NG?'':'<tr class="kcz" hidden><td colspan="3"></td></tr>')}
@@ -2098,7 +2111,7 @@ if(c.opts&&c.opts.length)row("この貫通",c.opts.map(function(x){return kSlSho
 var memo=String(m.memo||"").trim(),btn=(isMK(m)?kmPgLink(m)+(m.url&&m.url!==m.pg?'<a class="pgb sub" href="'+esc(m.url)+'" target="_blank" rel="noopener">出典の資料'+EXT_SVG+'</a>':''):'');
 return (c.why.length?'<ul class="kcwl">'+c.why.map(function(w){return '<li>'+esc(w)+'</li>'}).join("")+'</ul>':'')+'<dl class="kcdl">'+d.join("")+'</dl>'+(memo?'<p class="kcm">'+esc(memo)+'</p>':'')+(isMK(m)&&m.src?'<p class="kcm">出典: '+esc(m.src)+'</p>':'')+(btn?'<div class="kma">'+btn+'</div>':'')}
 function runCalc(){
-var os=rows.map(calcRow);LASTOS=os;
+var os=rows.map(calcRow);LASTOS=os;kmBarSync();
 var KK=APPM==="k",h="",tsv=[KK?tl(["貫通","貫通位置","区画","耐火","処理方法","貫通物","本数","断面積計(mm2)","占積率の基準(%)","スリーブの管種","サイズ","外径(mm)","内径(mm)","内断面積(mm2)","許容断面積(mm2)","占積率(%)","判定","理由・備考"]):tl(["配管","区間・用途","ケーブル","本数","断面積計(mm2)","占積率の基準(%)","管種","サイズ","管外径(mm)","管内径(mm)","内断面積(mm2)","許容断面積(mm2)","占積率(%)","内径÷外径(1本のとき)","備考"])];
 os.forEach(function(o,i){
 var r=o.r,nm=rowLabel(r,i),cab=o.its.map(function(x){return esc(x.lbl)+' ×'+x.n}).join("<br>"),cabT=o.its.map(function(x){return x.lbl+"×"+x.n}).join(" / ");
@@ -2151,7 +2164,7 @@ var kbs={};Array.prototype.forEach.call($("rt").querySelectorAll(".kcbox[data-kb
 $("rt").innerHTML=h?cdSumHTML(os,KK)+h:'<p class="note">'+(KK?'貫通':'配管')+'がありません</p>';LASTTSV=tsv.join("\n");kbRestore(kbs);
 $("rt").classList.remove("stale");$("pv").classList.remove("stale");$("stale").hidden=true;
 renderPreview();if(window.resSum)resSum("rstL",LASTOS,KK?"貫通":"配管",KK);if(window.aiSync)aiSync()}
-function mark(){$("rt").classList.add("stale");$("pv").classList.add("stale");$("stale").hidden=false;if(window.resStale)resStale("rstL");if(window.aiStale)aiStale()}
+function mark(){$("rt").classList.add("stale");$("pv").classList.add("stale");$("stale").hidden=false;kmBarSync();if(window.resStale)resStale("rstL");if(window.aiStale)aiStale()}
 
 /* ===================== 断面図 =====================
    選んだ管種の選定サイズの管に、ケーブルを並べた図。管とケーブルの寸法の比率は実物どおり。
@@ -2744,7 +2757,7 @@ return '<div class="sec"><h3>区画と処理方法</h3>'+
 (R?'<div class="f"><label>開口幅(mm)</label><input data-f="rw" type="text" inputmode="decimal" value="'+esc(r.rw)+'" placeholder="例: 400" autocomplete="off"></div>'+
 '<div class="f"><label>開口高さ(mm)</label><input data-f="rh" type="text" inputmode="decimal" value="'+esc(r.rh)+'" placeholder="空欄なら必要な高さを計算" autocomplete="off"></div>':'')+'</div>'+
 '<button type="button" class="nmx kmx" data-act="kmp" aria-label="処理方法を選択"><span class="nml"><small>処理方法</small><b>'+esc(kmLbl(r))+'</b></span>'+TX_CHR+'</button>'+
-'<div class="kmbar">'+(m?kmPgLink(m):'')+'<button type="button" class="pgb sub" data-klopen>適合工法一覧</button><button type="button" class="inf" data-act="kmdi" aria-expanded="false" aria-label="処理方法の説明">i</button></div>'+
+'<div class="kmbar">'+kmBarLink(r)+'<button type="button" class="pgb sub" data-klopen>適合工法一覧</button><button type="button" class="inf" data-act="kmdi" aria-expanded="false" aria-label="処理方法の説明">i</button></div>'+
 '<p class="kmd" hidden>'+kmdTxt(r)+'</p></div>'}
 function kmLbl(r){if(r.mt==="AUTO")return "自動選定(適合工法から提案)";var m=kmFind(r.mt);if(!m)return "(削除された工法)";return isMK(m)?m.pr+" "+m.no:kmName(m)}
 /* 処理方法の選択肢は、いままでのプルダウンと同じものを並べる */
@@ -2789,7 +2802,7 @@ $("cgpL").innerHTML=h;pkScrollIn($("cgpL"))}
 function gpClose(){var el=$("cgp");if(!el||el.hidden)return;el.classList.remove("on");document.documentElement.classList.remove("cpkon");var bk=GPS&&GPS.back;GPS=null;setTimeout(function(){el.hidden=true},rmotion()?0:200);if(bk&&bk.isConnected&&bk.focus)bk.focus({preventScroll:true})}
 function kmdTxt(r){var m=kmFind(r.mt);
 return (r.mt==="AUTO"?'貫通物・区画・厚さ・開口形状から、使える処理方法を自動で選びます(金属管・告示1422号 → メーカーの認定工法で開口が一番小さいもの → 運用指針 → 鋼製スリーブ1m の順)。スリーブは、選んだ工法の認定で使えるもの(躯体開口・鋼製・塩ビ)を結果に出します'+(r.sh!=="r"&&r.sl?'(「スリーブ種別」で'+KSL_U[r.sl]+'に決めているので、それが使える工法だけ)':'')+'。結果の候補から別の工法に決めることもできます':(m?esc(kmDesc(m))+kmStTag(m):'処理方法が見つかりません。選び直してください'))}
-function kmdHTML(r){var m=kmFind(r.mt);return kmdTxt(r)+'<span class="kma">'+(m?kmPgLink(m):'')+'<button type="button" class="pgb sub" data-klopen>適合工法一覧</button></span>'}
+function kmdHTML(r){return kmdTxt(r)+'<span class="kma">'+kmBarLink(r)+'<button type="button" class="pgb sub" data-klopen>適合工法一覧</button></span>'}
 function rowHTML(r,pos){var K=!!r.kk;
 return '<article class="rc'+(r.cl?' cl':'')+'" data-id="'+r.id+'">'+
 '<div class="rh">'+nmxHTML(r.name,r.sec,K?'貫通番号':'配管番号',K?'貫通位置':'区間・用途')+'<div class="rmw"><button type="button" class="mini rmb" data-act="menu" aria-expanded="false" aria-label="その他の操作">'+DOTS+'</button><div class="rmenu" hidden><button type="button" data-act="dup" aria-label="複製">コピー</button><button type="button" class="del" data-act="del">削除</button></div></div><button type="button" class="mini tg" data-act="tog" aria-expanded="'+(!r.cl)+'" aria-label="'+(r.cl?'ひらく':'たたむ')+'">'+CHEV+'</button></div>'+
