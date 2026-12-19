@@ -1078,7 +1078,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
 #blFill{--bi:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228.5%22%20r%3D%223.5%22/%3E%3Cpath%20d%3D%22M5%2020a7%207%200%200%201%2014%200%22/%3E%3C/svg%3E")}
 .rfoot .aib>svg{display:block!important}
 
-/* ===== むだな縦の長さを詰める(4つのアプリ共通。2026-12 タイチの希望) ===== */
+/* ===== むだな縦の長さを詰める(4つのアプリ共通。2026-12 持ち主の希望) ===== */
 .lead{font-size:.78rem;line-height:1.5}
 .top{margin-bottom:10px}
 .card{padding:12px;margin-bottom:10px}
@@ -1105,7 +1105,7 @@ label.l{margin:8px 0 3px}
 .dmsec .sech{min-height:1.95rem}
 </style>
 <style id="ds-dash">
-/* ===== ダッシュボード風の見た目と仕組み(2026-12 タイチの希望) =====
+/* ===== ダッシュボード風の見た目と仕組み(2026-12 持ち主の希望) =====
    ライトはアイボリー、ダークは SolidCraft(CADアプリ)のような濃いスレート。
    4つのアプリで共通。<style id="ds"> のあとに置く。アクセント色は ds のまま */
 :root{--serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",ui-serif,Georgia,serif;--rad:12px;
@@ -1892,7 +1892,7 @@ function allowA(id,rt){return Math.floor(circ(id)*rt/100)}
 function rowById(id){for(var i=0;i<rows.length;i++){if(String(rows[i].id)===String(id))return rows[i]}return null}
 /* 開いた欄の頭を、画面の上から同じ位置にそろえる */
 
-function focusMid(el,sel){/* 2026-12-10 タイチの希望: 選んだあとや追加したあとに、入力欄へ勝手に進んでキーボードを出すのはやめた。欄が画面の外にあるときだけ、見える位置まで動かす(フォーカスはしない) */if(!el||el.offsetParent===null)return;var vv=window.visualViewport,h=vv?vv.height:window.innerHeight,r=el.getBoundingClientRect();if(r.top>=60&&r.bottom<=h-90)return;var rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);try{el.scrollIntoView({block:"center",behavior:rm?"auto":"smooth"})}catch(x){el.scrollIntoView()}}
+function focusMid(el,sel){/* 2026-12-10 持ち主の希望: 選んだあとや追加したあとに、入力欄へ勝手に進んでキーボードを出すのはやめた。欄が画面の外にあるときだけ、見える位置まで動かす(フォーカスはしない) */if(!el||el.offsetParent===null)return;var vv=window.visualViewport,h=vv?vv.height:window.innerHeight,r=el.getBoundingClientRect();if(r.top>=60&&r.bottom<=h-90)return;var rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);try{el.scrollIntoView({block:"center",behavior:rm?"auto":"smooth"})}catch(x){el.scrollIntoView()}}
 function revealTop(el){if(!el)return;var off=(parseFloat(getComputedStyle(document.documentElement).paddingTop)||0)+12,y=window.scrollY+el.getBoundingClientRect().top-off,rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:Math.max(0,y),behavior:rm?"auto":"smooth"})}
 function afterClose(el){if(el&&el.getBoundingClientRect().top<0)revealTop(el)}
 
