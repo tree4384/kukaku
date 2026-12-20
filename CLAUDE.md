@@ -127,3 +127,6 @@ PY
 - 持ち主の希望で、上の現場名(#sOpen)を押すと「現場を選ぶ」ホイール(swhOpen)。ケーブルの選択画面と同じ入れ物(#cpk。作るのは pkEl に分けた)と pkWRender を使い、1列・並びは一覧と同じ(更新の新しい順、swhSites)、今の現場をまん中、右に更新日時を小さく。下に「キャンセル」「決定」と小さい「現場一覧(新規・複製・削除)」(#side を開く)。「決定」は一覧と同じ openSite を通す。キャンセル・同じ現場は何もしない。現場が1つのときは一覧(#side)を開く。見た目は .swh…(#cpk.swh、4つのアプリで同じ)。1280px以上は一覧がいつも出ているので #sOpen はかくれたまま。
 - ホーム画面のアプリ(navigator.standalone か display-mode: standalone)のときだけ、外の https リンク(a[target=_blank]。メーカーのページ・出典の資料・AI Studio)を同じ窓で開く(iPhone はアプリの上に重なる画面)。ブラウザでは今までどおり新しいタブ。window.open で外のページを開くところはない(Google ログイン・保存・共有は変えていない)。main の script の最後のかたまり。
 - 開く前に入力中の現場を端末に書き(snap・flushAll・curiFlush)、sessionStorage kk-ret / kk-ret-t(30分まで)に スクロール位置・現場id・工法一覧の絞り込みと位置(KL.st / KL.back)・開いていたシート(dialog の id と .fmb2 の位置)・現場一覧 を残す。読み直したら load で戻す(別の現場になっていたら戻さない)。読み直されずに戻ったとき(visibilitychange。戻った時刻より前の印だけ1.5秒後に消す。bfcache から戻ったとき pageshow も)は印を消す。
+
+## 要望・改善依頼の入力欄の色(2026-12-20)
+- ds-yb-css の入力欄の背景は var(--yb-in, var(--in, …))。お金の流れは --in が輸入の緑なので欄が緑になっていた → お金の流れだけ :root に --yb-in:var(--card2)。6つのアプリで ds-yb-css・ds-yb の中身は同じ(お金の流れのボタンの文字も「要望・改善依頼」にそろえた)。
