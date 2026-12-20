@@ -933,6 +933,14 @@ html.cpkon,html.cpkon body{overflow:hidden}
 .whs.w4{padding:2px 8px 0}
 .whf{padding:10px 14px 14px}
 .whf .btn{width:100%;min-height:3rem;font-size:1rem}
+/* 現場の切り替えのホイール(swhOpen。4つのアプリで同じ見た目) */
+#cpk.swh .whf{display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:10px}
+.swhb{display:flex;gap:8px;width:100%}
+.swhb .btn{flex:1 1 0;width:auto}
+.swhl{font:inherit;font-size:.78rem;color:var(--sub);background:none;border:0;padding:8px 10px;min-height:36px;cursor:pointer;border-radius:8px}
+.swhl:hover{color:var(--acc)}
+#cpk.swh .whi{justify-content:space-between;padding:0 14px}
+#cpk.swh .whi small{font-size:.72rem}
 
 /* 縦を短く(2026-12): ケーブルの行を少し低く、「＋ 追加」はうすい文字、比較管種のチップを小さく */
 .itx{height:2.5rem}
@@ -2887,11 +2895,8 @@ r.show=PK.filter(function(K){var b=card.querySelector('[data-pkr="'+K+'"]');retu
 var PKS=null;
 function pkTL(t){var pK=itPK(t);return pK?PIPE[pK].n.replace(/\(.*\)$/,""):(CT_LBL[t]||t)}
 function pkSL(t,v){var pK=itPK(t);if(pK)return v;var c=(CAB[t]||[]).filter(function(c){return cabKey(c)===v})[0];return c?c[0]+(c[1]?"-"+c[1]:""):v}
-function pkOpen(r,i,st){var it=i>=0?r.items[i]:null;
-/* 種類は、サイズまで選んであるときだけ「選択中」にする(新しい行の仮の種類は出さない) */
-var ok=!!(it&&it.t!=="other"&&it.s);PKS={rid:r.id,i:i,kk:!!r.kk,t:ok?it.t:"",s:ok?it.s:"",n:it?String(it.n||""):"",st:st||0,back:document.activeElement};
-if(PKS.st>=1&&!PKS.t)PKS.st=0;if(PKS.st>=2&&!PKS.s)PKS.st=PKS.t?1:0;
-var el=$("cpk");if(!el){el=document.createElement("div");el.id="cpk";el.className="cpk";el.hidden=true;
+/* 選択画面の入れ物(#cpk)を作る(ケーブルの選択と現場のホイールで共用) */
+function pkEl(){var el=$("cpk");if(el)return el;el=document.createElement("div");el.id="cpk";el.className="cpk";el.hidden=true;
 el.innerHTML='<div class="cpkbg" data-pkx></div><div class="cpks" role="dialog" aria-modal="true" aria-labelledby="cpkT" tabindex="-1"><div class="cpkh"><button type="button" class="cpkb" data-pkb aria-label="戻る"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button><div class="cpkt"><b id="cpkT"></b><span id="cpkS"></span></div><button type="button" class="cpkb" data-pkx aria-label="閉じる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div><div class="cpkst" id="cpkSt"></div><div class="cpkl" id="cpkL"></div></div>';
 document.body.appendChild(el);
 el.addEventListener("click",pkWClick);
@@ -2906,7 +2911,13 @@ var b=e.target.closest("[data-pv]");if(!b)return;var v=b.getAttribute("data-pv")
 if(k==="t"){if(v!==PKS.t){PKS.s="";PKS.sg=null}PKS.t=v;if(v==="other"){pkDone();return}PKS.st=1;pkRender()}
 else if(k==="s"){PKS.s=v;PKS.st=2;pkRender()}
 else{PKS.n=v;pkDone()}});
-el.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();pkClose()}})}
+el.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();pkClose()}});
+return el}
+function pkOpen(r,i,st){var it=i>=0?r.items[i]:null;
+/* 種類は、サイズまで選んであるときだけ「選択中」にする(新しい行の仮の種類は出さない) */
+var ok=!!(it&&it.t!=="other"&&it.s);PKS={rid:r.id,i:i,kk:!!r.kk,t:ok?it.t:"",s:ok?it.s:"",n:it?String(it.n||""):"",st:st||0,back:document.activeElement};
+if(PKS.st>=1&&!PKS.t)PKS.st=0;if(PKS.st>=2&&!PKS.s)PKS.st=PKS.t?1:0;
+var el=pkEl();el.classList.remove("swh");
 if(PKW)pkWPrep(PKS);el.classList.toggle("wh",PKW);if(PKW){el.classList.remove("two");el.hidden=false;pkWRender()}else{pkRender();el.hidden=false;pkScroll()}document.documentElement.classList.add("cpkon");requestAnimationFrame(function(){el.classList.add("on");el.querySelector(".cpks").focus({preventScroll:true})})}
 function pkItem(v,lbl,sub,on){return '<button type="button" class="cpki" data-pv="'+v+'"'+(on?' aria-current="true"':'')+'><span>'+esc(lbl)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(on?'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>':'')+'</button>'}
 /* ===== 選択画面のホイール(iPhoneの日付・都道府県の選び方のように、指で上下に回して選ぶ) =====
@@ -3305,9 +3316,23 @@ $("sNew").addEventListener("click",newSite);
 $("sQ").addEventListener("input",renderSites);
 function openSide(){$("side").classList.add("open");$("sOpen").setAttribute("aria-expanded","true")}
 function closeSide(){$("side").classList.remove("open");$("sOpen").setAttribute("aria-expanded","false")}
-$("sOpen").addEventListener("click",openSide);
+/* ===== 現場の切り替えのホイール(2026-12-20 持ち主の希望) =====
+   上の現場名(#sOpen)を押すと、選択画面のホイール(pkWRender など)で現場を選ぶ。並びは一覧と同じ(更新の新しい順)、今の現場をまん中に。
+   「決定」で一覧と同じ openSite を通す(保存・同期・タブの記憶も同じ)。新規・複製・削除は今までの一覧(#side)で行う */
+function swhSites(){return SITES.slice().sort(function(a,b){return (b.updated||0)-(a.updated||0)})}
+function swhOpen(){if(SITES.length<2||!siteById(CUR)){openSide();return}
+var c=siteById(CUR);c.data=snap();c.name=siteName(c.data);
+var L=swhSites().map(function(s){return [s.id,s.name||"無題",fmtWhen(s.updated)]});
+PKS={st:0,back:$("sOpen"),wTitle:"現場を選ぶ",names:["現場"],title:["現場"],vals:[CUR],
+list:function(){return [{g:"",it:L}]},crumb:function(){return ""},
+done:function(v){var id=v[0];if(id&&id!==CUR&&siteById(id))openSite(id)}};
+var el=pkEl();el.classList.add("wh","swh");el.classList.remove("two");el.hidden=false;pkWRender();
+el.querySelector(".whf").innerHTML='<div class="swhb"><button type="button" class="btn" data-pkx>キャンセル</button><button type="button" class="btn pri whok">決定</button></div><button type="button" class="swhl" data-swl>現場一覧(新規・複製・削除)</button>';
+if(!el._swh){el._swh=1;el.addEventListener("click",function(e){if(!e.target.closest("[data-swl]"))return;pkClose();openSide()})}
+document.documentElement.classList.add("cpkon");requestAnimationFrame(function(){el.classList.add("on");el.querySelector(".cpks").focus({preventScroll:true})})}
+$("sOpen").addEventListener("click",swhOpen);
 $("sClose").addEventListener("click",closeSide);
-document.addEventListener("click",function(e){if($("side").classList.contains("open")&&!e.target.closest("#side")&&!e.target.closest("#sOpen"))closeSide()});
+document.addEventListener("click",function(e){if($("side").classList.contains("open")&&!e.target.closest("#side")&&!e.target.closest("#sOpen")&&!e.target.closest("#cpk"))closeSide()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSide()});
 /* クラウド(どの端末からでも同じ現場が見える) */
 function setSync(k){var el=$("sSync");el.classList.toggle("ng",k==="err"||k==="full"||k==="lerr"||k==="prep");
@@ -3762,7 +3787,10 @@ if(location.hash!=="#koho"){try{history.pushState({kl:1},"","#koho");pushed=true
 function close(){if(location.hash==="#koho"){if(pushed){pushed=false;history.back();return}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}hide()}
 window.addEventListener("hashchange",function(){if(location.hash==="#koho")show();else{pushed=false;hide()}});
 window.addEventListener("popstate",function(){if(location.hash!=="#koho"){pushed=false;hide()}});
-return {open:open,close:close,refresh:render,init:function(){if(location.hash==="#koho")show()}}})();
+/* 外のページを同じ窓で開く前に残す状態(retSave)と、読み直したあとに戻す(retLoad) */
+function st(){if(!el||el.hidden)return null;return {F:F,y:el.querySelector(".kls").scrollTop}}
+function back(o){if(!o)return;var f={};for(var k in F)f[k]=String(o.F&&o.F[k]||"");if(location.hash==="#koho"){F=f;show();sync();render()}else open(f);var y=+o.y||0,go=function(){if(el)el.querySelector(".kls").scrollTop=y};go();setTimeout(go,300)}
+return {open:open,close:close,refresh:render,st:st,back:back,init:function(){if(location.hash==="#koho")show()}}})();
 KL.init();
 document.addEventListener("click",function(e){var b=e.target.closest("[data-klopen]");if(!b)return;e.preventDefault();var dl=b.closest("dialog");if(dl&&dl.close)dl.close();var c=b.closest(".rc"),r=c&&rowById(c.getAttribute("data-id"));KL.open(r&&r.kk?{kz:r.kz,sh:r.sh==="r"?"r":"c"}:null,b)});
 
@@ -3935,6 +3963,38 @@ swipeAdd("rows","add","貫通を追加");
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".rh .rmenu .del");if(!b)return;
 if(b.classList.contains("arm"))return;e.stopPropagation();e.preventDefault();b.classList.add("arm");var t=b.textContent;b.textContent="もう一度で削除";
 setTimeout(function(){if(b.isConnected){b.classList.remove("arm");b.textContent=t}},3000)},true);
+
+/* ===== ホーム画面のアプリ(standalone)では、外のリンクを同じ窓で開く(持ち主の希望 2026-12-20。お金の流れアプリと同じ) =====
+   iPhone のホーム画面のアプリでは、メーカーのページなどがアプリの上に重なる画面で開き(左上の「完了」で戻る)、Safari へ移らない。
+   ブラウザで開いたときは今までどおり新しいタブ。読むだけの外のページ(a[target=_blank] の https)だけで、Google のログイン・保存・共有は変えない。
+   戻ったときにアプリが読み直されても、開いていた画面(工法一覧・シート・現場一覧)と位置に戻す(sessionStorage kk-ret / kk-ret-t、30分まで)。 */
+(function(){
+var SA=function(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)};
+var SS={get:function(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del:function(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+function retSave(){
+/* 入力中の内容は、開く前にこの端末へ書く(siteTouch は 0.3秒あとに書くため)。開いていた貫通のタブも書く */
+try{var c=siteById(CUR);if(c){c.data=snap();c.name=siteName(c.data)}flushAll();if(typeof curiFlush==="function")curiFlush()}catch(e){}
+var dl=null;Array.prototype.forEach.call(document.querySelectorAll("dialog[open]"),function(d){if(d.id)dl={id:d.id,y:(d.querySelector(".fmb2")||d).scrollTop}});
+SS.set("kk-ret",JSON.stringify({y:scrollY,sid:CUR,kl:KL.st(),dl:dl,side:$("side").classList.contains("open")}));SS.set("kk-ret-t",String(Date.now()))}
+document.addEventListener("click",function(e){
+var a=e.target.closest&&e.target.closest('a[target="_blank"]');
+if(!a||!SA()||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey)return;
+var u;try{u=new URL(a.href,location.href)}catch(x){return}
+if(u.protocol!=="https:"||u.origin===location.origin)return;
+e.preventDefault();retSave();location.href=u.href},true);
+/* 読み直されずに戻ったときは印を消す */
+document.addEventListener("visibilitychange",function(){if(document.hidden)return;var v=Date.now();setTimeout(function(){if((+SS.get("kk-ret-t")||0)<=v){SS.del("kk-ret");SS.del("kk-ret-t")}},1500)});
+/* bfcache から戻ったときも印を消す(戻った直後に新しく押したリンクの印は残す) */
+addEventListener("pageshow",function(e){if(e.persisted){SS.del("kk-ret");SS.del("kk-ret-t")}});
+var r=SS.get("kk-ret"),t=+SS.get("kk-ret-t")||0;SS.del("kk-ret");SS.del("kk-ret-t");
+var o=null;try{o=JSON.parse(r||"null")}catch(e){}
+if(!o||Date.now()-t>=1800e3)return;
+function back(){if(o.sid&&o.sid!==CUR)return;
+if(o.kl)KL.back(o.kl);
+else if(o.dl){var d=document.getElementById(o.dl.id);if(d&&!d.open){if(d.showModal)d.showModal();else d.setAttribute("open","");var b=d.querySelector(".fmb2")||d;b.scrollTop=+o.dl.y||0}}
+else if(o.side)openSide();
+var y=+o.y||0,go=function(){scrollTo(0,y)};go();setTimeout(go,300);setTimeout(go,900)}
+if(document.readyState==="complete")setTimeout(back,0);else addEventListener("load",function(){setTimeout(back,0)},{once:true})})();
 </script>
 <script>
 /* ===== AI要約・チェック(Gemini)・区画貫通選定アプリの設定 ===== */
