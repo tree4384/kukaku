@@ -2089,7 +2089,7 @@ if(o.chk15)o.notes.push("1本のため内径≧外径×1.5を確認(外径"+n2(o
 if(o.off15)o.notes.push("1本だが外径×1.5の確認は省略(管が短小で屈曲がなく、引き替えが容易なもの。内線規程3165-1)");
 o.ok=!o.warn.length;
 if(r.kk&&!opt.lite){o.km=kmFind(r.mt);o.kw=kRowWhy(o);var any=false;
-if(r.sh==="r"){var W=kmNum(r.rw),H=kmNum(r.rh),C1=kmCond(o.km),lim=C1&&C1.fill?C1.fill:o.rt;o.rect={w:W,h:H,lim:lim,need:o.total/(lim/100)};
+if(r.sh==="r"){var W=kmNum(r.rw),H=kmNum(r.rh),C1=kmCond(o.km),lim=C1&&C1.fill?C1.fill:o.rt;o.rect={w:W,h:H,lim:lim,need:o.total/(lim/100),free:!!(C1&&!C1.fill)};/* 自分で登録した工法で占積率の欄が空(上限なし)のときは free。判定はしないので、lim は必要な面積の目安にだけ使う(持ち主 2026-12-21) */
 if(W&&H){o.rect.area=W*H;o.rect.fill=o.total/o.rect.area*100}else if(W){o.rect.needH=Math.ceil(o.total/(lim/100)/W/5)*5}
 o.rw=o.rect.area?kRectWhy(o):[];if(!o.rect.area)o.rw=["開口の幅と高さを入れてください"];o.kok=!o.kw.length&&!o.rw.length}
 else{var mm=o.km,geo=!!(kmCond(mm)||(mm&&mm.k==="M2")),fx=kFix(r);o.slk=kSlKeys(mm,r.kz,r.sl);if(fx)o.slk=o.slk.filter(function(K){return K===fx.K});
@@ -2197,11 +2197,11 @@ function kT(q,a,ex){var mm=memo;if(q&&q.km&&q.km!==o.km&&r.rt==="k"&&mm)mm=mm.sp
 return tl([nm,r.sec,kzText(r.kz),kfrText(r.fr),kmName(q&&q.km||o.km),cabT].concat(a).concat([q?(q.kok?"OK":"NG"):(o.err?"":(o.kok?"OK":"NG")),(q?kWhyAll(o,q):(o.kw||[]).concat(o.rw||[])).concat(ex?[ex]:[],mm?[mm]:[]).join(" / ")]))}
 if(o.err){h+='<p class="rbe ng">'+esc(o.err)+'</p>';tsv.push(KK?kT(null,["","","","","","","","","","",""]):tl([nm,r.sec,cabT,"","","","","","","","","","","",memo]))}
 else if(KK&&r.sh==="r"){var R=o.rect,lim=R.lim,h0=h.length;
-h+='<div class="tw"><table><thead><tr><th class="c1">開口</th><th>幅×高さ(mm)</th><th>判定</th><th style="text-align:left">占積率<span class="fh"><i></i>縦線＝上限 '+n2(lim)+'%</span></th><th>貫通穴面積<br>(m²)</th><th>必要な面積<br>(m²)</th></tr></thead><tbody>';
+h+='<div class="tw"><table><thead><tr><th class="c1">開口</th><th>幅×高さ(mm)</th><th>判定</th><th style="text-align:left">占積率<span class="fh"><i></i>'+(R.free?'上限なし(縦線は目安 '+n2(lim)+'%)':'縦線＝上限 '+n2(lim)+'%')+'</span></th><th>貫通穴面積<br>(m²)</th><th>'+(R.free?'目安の面積':'必要な面積')+'<br>(m²)</th></tr></thead><tbody>';
 if(R.area)h+='<tr><td class="c1">角穴</td><td><b>'+n2(R.w)+'×'+n2(R.h)+'</b></td><td title="'+esc((o.kw||[]).concat(o.rw||[]).join(" / "))+'">'+badge(o.kok)+'</td><td class="fc"><span class="fv">'+R.fill.toFixed(1)+'%</span>'+fillBar({fill:R.fill},lim)+'</td><td>'+(R.area/1e6).toFixed(3)+'<span class="x15">'+mm2T(R.area)+'mm²</span></td><td>'+m2Up(R.need)+'<span class="x15">'+mmUp(R.need)+'mm²</span></td></tr>';
-else h+='<tr><td class="c1">角穴</td><td colspan="5" style="text-align:left">'+(R.w?'幅'+n2(R.w)+'mmなら、高さ<b>'+R.needH+'mm</b>以上(必要な面積 '+m2Up(R.need)+'m²)':'必要な面積 <b>'+m2Up(R.need)+'m²</b>('+mmUp(R.need)+'mm²)以上。幅と高さを入れると判定します')+'</td></tr>';
+else h+='<tr><td class="c1">角穴</td><td colspan="5" style="text-align:left">'+(R.w?'幅'+n2(R.w)+'mmなら、高さ<b>'+R.needH+'mm</b>以上('+(R.free?'目安 '+n2(lim)+'%の面積 ':'必要な面積 ')+m2Up(R.need)+'m²)':(R.free?'目安 '+n2(lim)+'%の面積 <b>':'必要な面積 <b>')+m2Up(R.need)+'m²</b>('+mmUp(R.need)+'mm²)以上。幅と高さを入れると判定します')+'</td></tr>';
 h+='</tbody></table></div>';
-tsv.push(kT(null,[o.cnt,f1(o.total),n2(lim),"角穴",R.area?n2(R.w)+"×"+n2(R.h):"","","",R.area?f1(R.area):"",R.area?Math.floor(R.area*lim/100):"",R.area?R.fill.toFixed(1):""],"必要な開口面積 "+mmUp(R.need)+"mm²以上"));
+tsv.push(kT(null,[o.cnt,f1(o.total),R.free?"上限なし":n2(lim),"角穴",R.area?n2(R.w)+"×"+n2(R.h):"","","",R.area?f1(R.area):"",R.area&&!R.free?Math.floor(R.area*lim/100):"",R.area?R.fill.toFixed(1):""],R.free?"登録した工法に占積率の入力がありません(目安 "+n2(lim)+"%の開口面積 "+mmUp(R.need)+"mm²)":"必要な開口面積 "+mmUp(R.need)+"mm²以上"));
 /* 自動選定のときは、開口の表は工法を選んでから出す */
 if(r.mt==="AUTO")h=h.slice(0,h0)+'<p class="note rbn kauto">一覧で工法を「選ぶ」と、その工法のスリーブ・開口の表と断面図が出ます。</p>';
 if(memo)h+='<p class="note rbn">'+esc(memo)+'</p>'}
@@ -3801,8 +3801,8 @@ var key=K?"k":"c";if(!os.some(function(x){return x.i===sel[key]}))sel[key]=os[0]
 var h0='<b>いまの結果で計算すると</b><select aria-label="例にする'+(K?'貫通':'配管')+'">'+os.map(function(x){var rr=x.o.r;return '<option value="'+x.i+'"'+(x.i===sel[key]?' selected':'')+'>'+(x.i+1)+'. '+esc(rr.name||rr.sec||(K?'貫通':'配管'))+'</option>'}).join("")+'</select>',h=sumHTML(o),qq=null;
 var rt=o.r.kk&&o.r.sh==="r"&&o.rect?o.rect.lim:o.rt;
 if(K&&r.sh==="r"){var R=o.rect;
-if(R&&R.area)h+='<div class="fx">S = '+F(R.w,0)+' × '+F(R.h,0)+' = <b>'+F(R.area,0)+'</b> mm² <small>'+(R.area/1e6).toFixed(3)+'m²</small></div><div class="fx">占積率 = '+F(o.total,1)+' ÷ '+F(R.area,0)+' × 100 = <b>'+R.fill.toFixed(1)+'</b>% <small>上限 '+n2(rt)+'%</small></div>';
-if(R)h+='<div class="fx">S必要 = '+F(o.total,1)+' ÷ ('+n2(rt)+' ÷ 100) = <b>'+mmUp(R.need)+'</b> mm² <small>'+m2Up(R.need)+'m²</small></div>'+(R.w?'<div class="fx">H必要 = '+mmUp(R.need)+' ÷ '+F(R.w,0)+' → <b>'+(Math.ceil(R.need/R.w/5)*5)+'</b> mm</div>':'');
+if(R&&R.area)h+='<div class="fx">S = '+F(R.w,0)+' × '+F(R.h,0)+' = <b>'+F(R.area,0)+'</b> mm² <small>'+(R.area/1e6).toFixed(3)+'m²</small></div><div class="fx">占積率 = '+F(o.total,1)+' ÷ '+F(R.area,0)+' × 100 = <b>'+R.fill.toFixed(1)+'</b>% <small>'+(R.free?'上限なし(登録した工法に占積率の入力がありません)':'上限 '+n2(rt)+'%')+'</small></div>';
+if(R)h+='<div class="fx">'+(R.free?'S目安('+n2(rt)+'%のとき)':'S必要')+' = '+F(o.total,1)+' ÷ ('+n2(rt)+' ÷ 100) = <b>'+mmUp(R.need)+'</b> mm² <small>'+m2Up(R.need)+'m²</small></div>'+(R.w?'<div class="fx">'+(R.free?'H目安':'H必要')+' = '+mmUp(R.need)+' ÷ '+F(R.w,0)+' → <b>'+(Math.ceil(R.need/R.w/5)*5)+'</b> mm</div>':'');
 h+=R&&R.area?'<p class="'+(o.kok?'fmok':'fmng')+'">判定 '+(o.kok?'OK':'NG')+'</p>':''}
 else{var q=pick(o);if(!q){el.innerHTML=h0+cond(o,null)+'<h4>式</h4>'+h+'<p>入る管がありません。</p>';bind();return}qq=q;if(q.lim)rt=q.lim;
 var dd=q.p[2],nm=K?kSlLbl(q.K)+' '+q.p[0]:PIPE[q.K].s+' '+q.p[0];
