@@ -1267,7 +1267,9 @@ function cdNoFit(o){try{return !!(o&&!o.err&&!(o.r&&o.r.kk)&&!figPipes(o).length
 function cdSumHTML(os,KK){var n=os.length;if(!n)return "";var U=KK?"貫通":"配管",errN=0,nfN=0,okN=0,ngN=[],mt=null,mi=-1,mq=null,qi=-1,mf=null,fi=-1;
 os.forEach(function(o,i){if(o.err){errN++;return}if(KK){if(o.kok)okN++;else ngN.push(cdNm(o,i))}else if(cdNoFit(o))nfN++;
 if(o.total!=null&&(mt===null||o.total>mt)){mt=o.total;mi=i}
-var q=cdQ(o);if(q&&q.p){var d=(typeof pipeOD==="function"?pipeOD(q.p):0)||q.p[2]||0;if(mq===null||d>mq.d){mq={d:d,q:q};qi=i}if(mf===null||q.fill/(q.lim||o.rt||32)>mf.r){mf={r:q.fill/(q.lim||o.rt||32),q:q,rt:q.lim||o.rt};fi=i}}});
+var q=cdQ(o);if(q&&q.p){var d=(typeof pipeOD==="function"?pipeOD(q.p):0)||q.p[2]||0;if(mq===null||d>mq.d){mq={d:d,q:q};qi=i}if(mf===null||q.fill/(q.lim||o.rt||32)>mf.r){mf={r:q.fill/(q.lim||o.rt||32),f:q.fill,rt:q.lim||o.rt};fi=i}}
+/* 区画貫通の角穴: 占積率は o.rect(断面図の管種は無い)。上限のない処理方法(free)は色を付けない */
+var Rr=o.r&&o.r.kk&&o.r.sh==="r"&&o.rect&&o.rect.area?o.rect:null;if(Rr&&(mf===null||Rr.fill/Rr.lim>mf.r)){mf={r:Rr.fill/Rr.lim,f:Rr.fill,rt:Rr.lim,free:!!Rr.free};fi=i}});
 var t='<p class="take">';
 if(KK){t+=(n===1?'判定は'+(errN?'<span class="ng">要確認</span>':okN?'<b>OK</b>':'<span class="ng">NG</span>')+'です。':(okN===n?'<b>'+n+'</b>か所すべてOKです。':'<b>'+n+'</b>か所のうち<b>'+okN+'</b>か所がOK。'+(ngN.length?'<span class="ng">NGは '+esc(ngN.join("・"))+'</span>。':'')+(errN?'<span class="ng">要確認が'+errN+'か所</span>。':'')))}
 else{var selN=n-errN-nfN,bad=[];if(nfN)bad.push('収容不可 '+nfN);if(errN)bad.push('要確認 '+errN);
@@ -1278,7 +1280,7 @@ var k='<div class="kp">';
 if(KK)k+='<div class="kpc '+(okN===n?'good':'bad')+'"><div class="k">判定</div><div class="v">'+okN+'<small>/ '+n+' OK</small></div><div class="n">'+(okN===n?'すべてOK':(ngN.length?'NG '+ngN.length:'')+(ngN.length&&errN?'・':'')+(errN?'要確認 '+errN:''))+'</div></div>';
 else k+='<div class="kpc'+(errN||nfN?' bad':' good')+'"><div class="k">選定した配管</div><div class="v">'+(n-errN-nfN)+'<small>/ '+n+'</small></div><div class="n">'+(errN||nfN?[nfN?'収容不可 '+nfN:'',errN?'要確認 '+errN:''].filter(Boolean).join('・'):'すべて選定ずみ')+'</div></div>';
 var mts=mt!==null?cdMm(mt):"";k+='<div class="kpc"><div class="k">最大断面積計</div><div class="v'+(mts.length>5?' lg':'')+'">'+(mt!==null?mts+'<small>mm²</small>':'-')+'</div><div class="n">'+(mi>=0?esc(cdNm(os[mi],mi)):'')+'</div></div>';
-k+='<div class="kpc'+(mf&&mf.r>1?' bad':'')+'"><div class="k">最大の占積率</div><div class="v">'+(mf?mf.q.fill.toFixed(1)+'<small>%</small>':'-')+'</div><div class="n">'+(mf?(KK?'上限 ':'基準 ')+mf.rt+'%・'+esc(cdNm(os[fi],fi)):'')+'</div></div>';
+k+='<div class="kpc'+(mf&&!mf.free&&mf.r>1?' bad':'')+'"><div class="k">最大の占積率</div><div class="v">'+(mf?mf.f.toFixed(1)+'<small>%</small>':'-')+'</div><div class="n">'+(mf?(mf.free?'上限なし':(KK?'上限 ':'基準 ')+mf.rt+'%')+'・'+esc(cdNm(os[fi],fi)):'')+'</div></div>';
 return '<div class="rsum">'+t+k+'</div></div>'}
 /* スマホ用: 管種ごとに1行。サイズ・占積率・基準の線。タップで断面図をその管種にする(表の行と同じ) */
 function pclHTML(o){var ps=shownPipes(o);if(!ps.length)return "";var fk=figK(o),fti=figTi(o),T=o.tiers||[{rt:o.rt,o:o}],h='<div class="pcl"><div class="pclh"><span>管種</span><span>サイズ・占積率(縦線は基準 '+T[0].rt+'%)</span></div>';
@@ -1362,7 +1364,7 @@ return h+'</div>'}
 <details class="card konly" id="kmCard" open>
 <summary>区画貫通の処理方法(認定工法の登録)</summary>
 <div class="note" style="margin-top:10px">
-<p>法令で決まっている方法(金属管・鋼製スリーブ1m・告示1422号)は最初から選べます。現場で使う<b>大臣認定工法</b>(耐火パテ・耐火ブロックなどの製品)は、ここで認定書・施工要領書の条件を入れて登録すると、貫通ごとの「処理方法」で選べて、条件に合うか判定します。この現場だけに保存されます。メーカーの認定工法の条件は<button type="button" class="fgall" data-klopen>工法一覧</button>で見られます。</p>
+<p>法令で決まっている方法(金属管・鋼製スリーブ1m・告示1422号・告示1422号+運用指針)は最初から選べます。現場で使う<b>大臣認定工法</b>(耐火パテ・耐火ブロックなどの製品)は、ここで認定書・施工要領書の条件を入れて登録すると、貫通ごとの「処理方法」で選べて、条件に合うか判定します。この現場だけに保存されます。メーカーの認定工法の条件は<button type="button" class="fgall" data-klopen>工法一覧</button>で見られます。</p>
 </div>
 <div class="kml" id="kmList"></div>
 <button type="button" class="kmadd" id="kmAdd">＋ 認定工法を登録</button>
@@ -1371,13 +1373,13 @@ return h+'</div>'}
 <details class="card" id="howC">
 <summary>根拠と規定</summary>
 <div class="note rgw" style="margin-top:10px">
-<p class="rgi">規定・基準ごとに、<b>規定</b>(名前・条・表)、<b>中身</b>(数字・条件)、<b>使い方</b>(このアプリでどう使うか)をまとめています。貫通ごとの計算条件は「計算式」で見られます。</p>
+<p class="rgi">規定・基準ごとに、<b>規定</b>(名前・条・表。寸法の表は<b>出典</b>)、<b>中身</b>(数字・条件)、<b>使い方</b>(このアプリでどう使うか)をまとめています。貫通ごとの計算条件は「計算式」で見られます。</p>
 
 <h3>占積率(管の太さ)</h3>
 <dl class="rgd">
 <dt>規定</dt><dd>内線規程 3110-5 の考え方</dd>
 <dt>中身</dt><dd>貫通物(ケーブル・電線管)の断面積の合計を、管の内断面積の32%以下にする。管の屈曲が少なく、引き入れ・引き替えが容易な場合は48%以下。</dd>
-<dt>使い方</dt><dd><span class="conly">32%・48%のそれぞれで、断面積の合計が許容断面積以下になる一番細い管を出します。「＋ 任意の占積率を追加」で入れた%でも出します。どちらで選ぶかは配管ごとに決めてください。</span><span class="konly">区画貫通では、処理方法の占積率の上限で判定します。上限のない処理方法(金属管で貫通・鋼製スリーブを両側1m以上出す・告示1422号などの法令による方法)は32%で判定します。法令には占積率の規定はなく、内線規程の電線管の考え方(32%)を安全側の目安として使っています。実際の開口は、貫通物が通り、すき間を不燃材料で埋められる大きさでよいです。</span>許容断面積(内断面積×%)は1mm²未満を切り捨てます。</dd>
+<dt>使い方</dt><dd><span class="conly">32%・48%のそれぞれで、断面積の合計が許容断面積以下になる一番細い管を出します。「＋ 任意の占積率を追加」で入れた%でも出します。どちらで選ぶかは配管ごとに決めてください。</span><span class="konly">区画貫通では、処理方法の占積率の上限で判定します。上限のない処理方法(金属管で貫通・鋼製スリーブを両側1m以上出す・告示1422号などの法令による方法)の丸穴は、32%で一番細いスリーブ・穴を選びます。角穴は占積率で判定せず、32%の面積を目安に出します。法令には占積率の規定はなく、内線規程の電線管の考え方(32%)を安全側の目安として使っています。実際の開口は、貫通物が通り、すき間を不燃材料で埋められる大きさでよいです。</span>許容断面積(内断面積×%)は1mm²未満を切り捨てます。</dd>
 </dl>
 
 <h3 class="conly">ケーブル1本のときの内径</h3>
@@ -1426,7 +1428,7 @@ return h+'</div>'}
 <dl class="rgd konly">
 <dt>規定</dt><dd>七号ハの国土交通大臣の認定(認定番号ごと)</dd>
 <dt>中身</dt><dd>古河テクノマテリアル・因幡電機産業・積水化学工業(フィブロック)・日東化成工業(プラシール)・未来工業の電気用の工法を、メーカーのホームページ・仕様書・カタログと日建連の設備工事情報シートの値で入れています(2026年11月に調べた値)。</dd>
-<dt>使い方</dt><dd>区画の種類(RC・ALC壁・中空壁・片壁・RC・ALC床)、耐火時間、開口形状(丸穴・角穴)、丸穴の最大径と製品の適用穴径、角穴の最大面積、占積率の上限、区画の厚さ、通せるケーブルの太さ・電線管の種類と太さで判定し、結果の「使える認定工法の候補」に並べます。たとえば製品の適用穴径がφ100〜110なら、外径114mmのVP100はNGです。<br>45分準耐火だけの工法は、耐火時間が1時間以上の区画では使えないと判定します。販売終了(在庫限り)の工法は、自動選定では今の製品の後に回します。廃番で認定が使えなくなった工法は、一覧には残しますが候補には出しません。条件(開口・占積率・通せる物)が読み取れなかった工法は「条件未登録」として一覧にだけ載せます(認定書を見て「工法を追加」で登録すると判定できます)。日本消防設備安全センターの評定(共住区画用)は「消防評定」として一覧にだけ載せます。<br>製品の改良や認定の更新で条件が変わることがあるので、採用する前に必ず最新の認定書・施工要領書で確認してください。</dd>
+<dt>使い方</dt><dd>区画の種類(RC・ALC壁・中空壁・片壁・RC・ALC床)、耐火時間、開口形状(丸穴・角穴)、丸穴の最大径と製品の適用穴径、角穴の最大面積、占積率の上限、区画の厚さ、通せるケーブルの太さ・電線管の種類と太さで判定し、結果の一覧(自動選定では「適合する処理方法」、工法を選んだときは「使える処理方法」)に並べます。たとえば製品の適用穴径がφ100〜110なら、外径114mmのVP100はNGです。<br>45分準耐火だけの工法は、耐火時間が1時間以上の区画では使えないと判定します。販売終了(在庫限り)の工法は、自動選定では今の製品の後に回します。廃番で認定が使えなくなった工法は、一覧には残しますが候補には出しません。条件(開口・占積率・通せる物)が読み取れなかった工法は「条件未登録」として一覧にだけ載せます(認定書を見て「工法を追加」で登録すると判定できます)。日本消防設備安全センターの評定(共住区画用)は「消防評定」として一覧にだけ載せます。<br>製品の改良や認定の更新で条件が変わることがあるので、採用する前に必ず最新の認定書・施工要領書で確認してください。</dd>
 </dl>
 <p class="konly"><button type="button" class="pka" data-klopen>工法一覧をひらく</button> 工法ごとの条件(区画・開口・占積率・厚さ・通せる物)と、メーカーのページへのボタンがあります。</p>
 
@@ -1479,8 +1481,8 @@ return h+'</div>'}
 <dt>使い方</dt><dd>占積率は電線管と同じ考え方で計算します(参考値)。</dd>
 </dl>
 
-<h3>一覧にない配管</h3>
-<dl class="rgd">
+<h3 class="conly">一覧にない配管</h3>
+<dl class="rgd conly">
 <dt>出典</dt><dd>各配管カードの「＋ 管種を追加(一覧外)」で入れた内径</dd>
 <dt>使い方</dt><dd>入れた内径で計算します。この現場だけに保存されます。</dd>
 </dl>
@@ -1565,18 +1567,18 @@ return h+'</div>'}
 <tr><td>Ai</td><td>中が使える面積[mm²]。占積率はこの面積で出す</td></tr>
 <tr><td>W・H</td><td>角穴の幅・高さ[mm]</td></tr>
 <tr><td>S</td><td>角穴の貫通穴面積[mm²](1m² = 1,000,000mm²)</td></tr>
-<tr><td>ρ</td><td>占積率の上限[%]。工法の上限(なければ32%。法令による方法には占積率の規定がないので、内線規程の32%を安全側の目安に使う)</td></tr>
+<tr><td>ρ</td><td>占積率の上限[%]。工法の上限(なければ32%。法令による方法には占積率の規定がないので、内線規程の32%を安全側の目安に使う。角穴で上限がないときは判定せず、32%の面積を目安に出す)</td></tr>
 </table>
 <h3>1. 丸穴(スリーブ・躯体開口)</h3>
 <div class="fx">Sh = π × (Dh ÷ 2)² <small>貫通穴面積</small></div>
 <div class="fx">Ai = π × (d ÷ 2)²</div>
 <div class="fx">占積率 = ΣA ÷ Ai × 100 [%]</div>
-<div class="fx">ΣA ≦ Ai × ρ ÷ 100 <small>を満たす一番細いスリーブ・穴</small></div>
+<div class="fx">ΣA ≦ Ai × ρ ÷ 100 <small>(1mm²未満は切り捨て)を満たす一番細いスリーブ・穴</small></div>
 <p>躯体開口は、切りのいい穴径(φ50・65・75・100・125・150・175・200・250・300)から、入る一番小さいものを選びます。処理方法の条件(最大の穴径・製品サイズ)に合わないときだけ、φ50〜φ300を5mmきざみで選びます。</p>
 <h3>2. 角穴</h3>
 <div class="fx">S = W × H [mm²]  <small>÷ 1,000,000 で m²</small></div>
 <div class="fx">占積率 = ΣA ÷ S × 100 [%]</div>
-<div class="fx">S必要 = ΣA ÷ (ρ ÷ 100)</div>
+<div class="fx">S必要 = ΣA ÷ (ρ ÷ 100) <small>上限のない角穴は「S目安」(判定しない)</small></div>
 <div class="fx">H必要 = S必要 ÷ W <small>5mm単位で切り上げ</small></div>
 <h3>3. 処理方法の判定</h3>
 <ul>
@@ -1584,6 +1586,8 @@ return h+'</div>'}
 <li>金属管で貫通(令129条の2の4 第1項第七号イ): 貫通物がすべて鋼製の電線管</li>
 <li>鋼製スリーブ1m: スリーブが鋼管で、区画の両側に1m以上出す</li>
 <li>告示1422号(七号ロ): 配電管が硬質塩化ビニル等で、肉厚 ≧ 5.5mm かつ 外径 < 90mm</li>
+<li>告示1422号+運用指針: VPは外径 < 90mm(肉厚は問わない)、VEは肉厚 ≧ 5.5mm かつ 外径 < 90mm</li>
+<li>丸穴で2本以上・占積率40%超のときは、断面図と同じ並べ方で入れてみて、並びきらなければNG</li>
 </ul>
 <p>認定工法の条件は工法一覧で見られます。採用する前に、必ず最新の認定書・施工要領書で確認してください。</p>
 </div>
@@ -2089,7 +2093,7 @@ if(o.chk15)o.notes.push("1本のため内径≧外径×1.5を確認(外径"+n2(o
 if(o.off15)o.notes.push("1本だが外径×1.5の確認は省略(管が短小で屈曲がなく、引き替えが容易なもの。内線規程3165-1)");
 o.ok=!o.warn.length;
 if(r.kk&&!opt.lite){o.km=kmFind(r.mt);o.kw=kRowWhy(o);var any=false;
-if(r.sh==="r"){var W=kmNum(r.rw),H=kmNum(r.rh),C1=kmCond(o.km),lim=C1&&C1.fill?C1.fill:o.rt;o.rect={w:W,h:H,lim:lim,need:o.total/(lim/100),free:!!(C1&&!C1.fill)};/* 自分で登録した工法で占積率の欄が空(上限なし)のときは free。判定はしないので、lim は必要な面積の目安にだけ使う(持ち主 2026-12-21) */
+if(r.sh==="r"){var W=kmNum(r.rw),H=kmNum(r.rh),C1=kmCond(o.km),lim=C1&&C1.fill?C1.fill:o.rt;o.rect={w:W,h:H,lim:lim,need:o.total/(lim/100),free:!(C1&&C1.fill),fw:isUser(o.km)?"登録した工法に占積率の入力がありません":C1?"処理方法に占積率の上限がありません":o.km?"法令に占積率の規定がありません":"処理方法が決まっていません"};/* 処理方法に占積率の上限がない角穴(登録した工法で占積率の欄が空・法令による方法)は free。占積率では判定しないので、lim は面積の目安にだけ使う(持ち主 2026-12-21) */if(o.rect.free&&r.rt==="k"){var nI=o.notes.indexOf(kNt(o.km,o.rt));if(nI>=0)o.notes[nI]="占積率の上限なし(角穴は判定せず、"+lim+"%の面積を目安に出す)"}
 if(W&&H){o.rect.area=W*H;o.rect.fill=o.total/o.rect.area*100}else if(W){o.rect.needH=Math.ceil(o.total/(lim/100)/W/5)*5}
 o.rw=o.rect.area?kRectWhy(o):[];if(!o.rect.area)o.rw=["開口の幅と高さを入れてください"];o.kok=!o.kw.length&&!o.rw.length}
 else{var mm=o.km,geo=!!(kmCond(mm)||(mm&&mm.k==="M2")),fx=kFix(r);o.slk=kSlKeys(mm,r.kz,r.sl);if(fx)o.slk=o.slk.filter(function(K){return K===fx.K});
@@ -2136,12 +2140,12 @@ if(o.err)return '<div class="kjr">'+head+'</div>';
 if(w.length)return '<div class="kjr ng">'+head+'<br><span class="ng"><b>NG</b></span><ul>'+w.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>'+kCandHTML(o);
 if(o.auto&&o.kok)return '<div class="kjr ok">'+head+'<br><span class="ok"><b>OK</b></span> 使える工法があります(おすすめは上の工法)。下の一覧から工法を選んでください</div>'+kCandHTML(o);
 if(r.sh==="r")return '<div class="kjr '+(o.kok?'ok':'ng')+'">'+head+'<br>'+(o.kok?'<span class="ok"><b>OK</b></span> この開口で処理できます':'<span class="ng"><b>NG</b></span><ul>'+(o.rw||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>')+'</div>'+kCandHTML(o);
-return '<div class="kjr '+(o.kok?'ok':'ng')+'">'+head+'<br>'+(o.kok?'<span class="ok"><b>OK</b></span> 判定の欄がOKのスリーブ・開口で処理できます'+(o.km?'<br><span class="dim">この工法で使えるスリーブ: '+esc(kSlTxt(kSl(o.km,r.kz)))+'</span>':''):'<span class="ng"><b>NG</b></span> 条件に合うスリーブ・開口がありません(比較管種を増やすか、処理方法を見直してください)')+'</div>'+kCandHTML(o)}
+return '<div class="kjr '+(o.kok?'ok':'ng')+'">'+head+'<br>'+(o.kok?'<span class="ok"><b>OK</b></span> 判定の欄がOKのスリーブ・開口で処理できます'+(o.km?'<br><span class="dim">この工法で使えるスリーブ: '+esc(kSlTxt(kSl(o.km,r.kz)))+'</span>':''):'<span class="ng"><b>NG</b></span> 条件に合うスリーブ・開口がありません(処理方法・スリーブの種類・開口のサイズを見直してください)')+'</div>'+kCandHTML(o)}
 /* メーカーの認定工法の候補 */
 /* 工法の占積率の上限(候補の一覧に出す) */
 function kLimT(c){var C=kmCond(c.m),f=C&&C.fill;return f?"上限"+f+"%":"上限なし"}
 function kBestText(o,c){if(!c.best)return "";if(c.best.p)return kSlShort(c.best.K)+" "+c.best.p[0]+"(外径"+podT(c.best.p)+"・占積率"+c.best.fill.toFixed(1)+"%/"+kLimT(c)+")";if(c.best.need)return "開口"+m2Up(c.best.need)+"m²("+mmUp(c.best.need)+"mm²)以上("+kLimT(c)+(o.rect&&o.rect.w?"、幅"+o.rect.w+"なら高さ"+Math.ceil(c.best.need/o.rect.w/5)*5+"mm以上":"")+")";return ""}
-function kCandHTML(o){var C=o.cands||[];if(!C.length)return '<p class="note rbn">この区画・開口形状に合うメーカーの認定工法はありません(登録した工法もなし)</p>';
+function kCandHTML(o){var C=o.cands||[];if(!C.length)return '<p class="note rbn">この区画・開口形状に合う処理方法はありません(登録した工法もなし)</p>';
 var ok=C.filter(function(c){return c.ok}),ng=C.filter(function(c){return !c.ok});
 function cur(c){return o.auto?c.m===o.km:c.m.k===o.r.mt}
 /* 1行: 工法(メーカー・認定番号) / スリーブ・開口 / 占積率。タップで条件とメーカーのページ */
@@ -2155,7 +2159,7 @@ return '<tr class="kcr'+(cur(c)?' kcsel':'')+'" tabindex="0" role="button" aria-
 '<td class="kcb">'+cell+'</td>')+'<td class="kcbt">'+(NG?'':cur(c)&&!o.auto?'<span class="kcon">選択中</span>':'<button type="button" class="kcset" data-kmset="'+esc(m.k)+'" aria-label="'+esc(nm)+'を処理方法にする">選ぶ</button>')+'</td></tr>'+
 '<tr class="kcx" id="'+id+'" hidden><td colspan="3">'+kCandDetail(o,c,cur(c))+'</td></tr>'+(NG?'':'<tr class="kcz" hidden><td colspan="3"></td></tr>')}
 function tbl(L,NG){return '<div class="kcbw"><div class="kctw kcbox" data-kb="'+o.r.id+(NG?'n':'o')+'"><table class="kct"><thead><tr><th>工法</th>'+(NG?'<th>合わない理由</th>':'<th>スリーブ・開口(占積率)</th>')+'<th></th></tr></thead><tbody>'+L.map(function(c,i){return tr(c,i,NG)}).join("")+'</tbody></table></div></div>'}
-return '<div class="kcd"><b>'+(o.auto?'適合する処理方法(自動選定の優先順)':'使える認定工法')+' '+ok.length+'件</b><span class="dim">('+(o.auto?'金属管・告示 → メーカーの認定工法(開口が小さい順) → 運用指針 → 鋼製スリーブ1mの順。':'')+'区画・開口形状・厚さ・貫通物で判定。丸穴は工法で使えるスリーブ(躯体開口・鋼製・塩ビ)ごとに、貫通物が入る一番細いサイズと占積率を全部並べます(一番上が一番小さい開口)。行をタップすると条件とメーカーのページが出ます)</span>'+
+return '<div class="kcd"><b>'+(o.auto?'適合する処理方法(自動選定の優先順)':'使える処理方法')+' '+ok.length+'件</b><span class="dim">('+(o.auto?'金属管・告示 → メーカーの認定工法(開口が小さい順) → 運用指針 → 鋼製スリーブ1mの順。':'')+'区画・開口形状・厚さ・貫通物で判定。丸穴は工法で使えるスリーブ(躯体開口・鋼製・塩ビ)ごとに、貫通物が入る一番細いサイズと占積率を全部並べます(一番上が一番小さい開口)。行をタップすると条件とメーカーのページが出ます)</span>'+
 (ok.length?tbl(ok,false):'<p class="dim" style="margin:6px 0 0">使える工法がありません</p>')+
 (ng.length?'<details><summary>条件に合わない工法 '+ng.length+'件</summary>'+tbl(ng,true)+'</details>':'')+'</div>'}
 /* 工法の開口の最大(表に出す短い文)。丸穴は最大径(躯体開口の最大が別のときは併記)、角穴は最大寸法か最大面積 */
@@ -2188,7 +2192,7 @@ os.forEach(function(o,i){
 var r=o.r,nm=rowLabel(r,i),cab=o.its.map(function(x){return esc(x.lbl)+' ×'+x.n}).join("<br>"),cabT=o.its.map(function(x){return x.lbl+"×"+x.n}).join(" / ");
 if(i===0&&os.length>1)h+='<div class="rbbar"><button type="button" class="fgall" data-rball="1">全部たたむ</button><button type="button" class="fgall" data-rball="0">全部ひらく</button></div>';
 h+='<section class="rb'+(r.rx?' rbx':'')+'" data-oi="'+i+'"><div class="rbh" title="タップでたたむ・ひらく"><span class="rn">'+(i+1)+'</span><div class="rbt"><b>'+esc(nm)+'</b>'+(r.sec?'<span class="dim"> '+esc(r.sec)+'</span>':'')+'<span class="rbsm">'+rbSum(o,KK)+'</span></div>'+
-(o.total!=null?'<div class="rbs"><span class="dim">断面積計</span> <b>'+(typeof cdMm==="function"?cdMm:f1)(o.total)+'</b> mm²<br><span class="dim">'+o.cnt+'本 ・ '+(KK?'上限 ':'基準 ')+rtText(o)+'</span></div>':'<div></div>')+'<button type="button" class="rbtg" data-rbtg aria-expanded="'+(!r.rx)+'" aria-label="'+esc(nm)+'をたたむ・ひらく"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button></div>';
+(o.total!=null?'<div class="rbs"><span class="dim">断面積計</span> <b>'+(typeof cdMm==="function"?cdMm:f1)(o.total)+'</b> mm²<br><span class="dim">'+o.cnt+'本 ・ '+(KK?(o.rect&&o.rect.free?'上限なし(目安 '+rtText(o)+')':'上限 '+rtText(o)):'基準 '+rtText(o))+'</span></div>':'<div></div>')+'<button type="button" class="rbtg" data-rbtg aria-expanded="'+(!r.rx)+'" aria-label="'+esc(nm)+'をたたむ・ひらく"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button></div>';
 var memo=memoOf(o);
 if(o.its.length)h+=cabTable(o);
 if(KK)h+=kJudgeBox(o);
@@ -2201,7 +2205,7 @@ h+='<div class="tw"><table><thead><tr><th class="c1">開口</th><th>幅×高さ(
 if(R.area)h+='<tr><td class="c1">角穴</td><td><b>'+n2(R.w)+'×'+n2(R.h)+'</b></td><td title="'+esc((o.kw||[]).concat(o.rw||[]).join(" / "))+'">'+badge(o.kok)+'</td><td class="fc"><span class="fv">'+R.fill.toFixed(1)+'%</span>'+fillBar({fill:R.fill},lim)+'</td><td>'+(R.area/1e6).toFixed(3)+'<span class="x15">'+mm2T(R.area)+'mm²</span></td><td>'+m2Up(R.need)+'<span class="x15">'+mmUp(R.need)+'mm²</span></td></tr>';
 else h+='<tr><td class="c1">角穴</td><td colspan="5" style="text-align:left">'+(R.w?'幅'+n2(R.w)+'mmなら、高さ<b>'+R.needH+'mm</b>以上('+(R.free?'目安 '+n2(lim)+'%の面積 ':'必要な面積 ')+m2Up(R.need)+'m²)':(R.free?'目安 '+n2(lim)+'%の面積 <b>':'必要な面積 <b>')+m2Up(R.need)+'m²</b>('+mmUp(R.need)+'mm²)以上。幅と高さを入れると判定します')+'</td></tr>';
 h+='</tbody></table></div>';
-tsv.push(kT(null,[o.cnt,f1(o.total),R.free?"上限なし":n2(lim),"角穴",R.area?n2(R.w)+"×"+n2(R.h):"","","",R.area?f1(R.area):"",R.area&&!R.free?Math.floor(R.area*lim/100):"",R.area?R.fill.toFixed(1):""],R.free?"登録した工法に占積率の入力がありません(目安 "+n2(lim)+"%の開口面積 "+mmUp(R.need)+"mm²)":"必要な開口面積 "+mmUp(R.need)+"mm²以上"));
+tsv.push(kT(null,[o.cnt,f1(o.total),R.free?"上限なし":n2(lim),"角穴",R.area?n2(R.w)+"×"+n2(R.h):"","","",R.area?f1(R.area):"",R.area&&!R.free?Math.floor(R.area*lim/100):"",R.area?R.fill.toFixed(1):""],R.free?R.fw+"(目安 "+n2(lim)+"%の開口面積 "+mmUp(R.need)+"mm²)":"必要な開口面積 "+mmUp(R.need)+"mm²以上"));
 /* 自動選定のときは、開口の表は工法を選んでから出す */
 if(r.mt==="AUTO")h=h.slice(0,h0)+'<p class="note rbn kauto">一覧で工法を「選ぶ」と、その工法のスリーブ・開口の表と断面図が出ます。</p>';
 if(memo)h+='<p class="note rbn">'+esc(memo)+'</p>'}
@@ -2217,7 +2221,7 @@ if(!z.p){h+='<tr class="'+cl.join(" ")+'">'+c1+lb+'<td class="ng" colspan="6" st
 if(z.by15)any15=true;
 h+='<tr class="'+cl.join(" ")+'" data-fk="'+q.K+'" data-ft="'+ti+'" title="タップで断面図をこのサイズに切り替え">'+c1+lb+'<td><b>'+esc(z.p[0])+'</b>'+(z.by15?'<span class="mk" title="ケーブル外径の1.5倍の条件で決まったサイズ">*</span>':'')+'</td><td class="fc"><span class="fv">'+z.fill.toFixed(1)+'%</span>'+fillBar(z,t.rt)+(t.o.chk15?'<span class="x15" title="内径 ÷ ケーブル外径">1.5倍 '+badge(z.x15>=1.5-1e-9)+' <b>'+z.x15.toFixed(2)+'</b>倍</span>':'')+'</td><td>'+esc(podT(z.p))+'</td><td>'+z.p[2]+'</td><td>'+z.Ai.toFixed(1)+'</td><td>'+z.allow+'</td></tr>';
 tsv.push(tl([nm,r.sec,cabT,o.cnt,f1(o.total),t.rt,P.n,z.p[0],podT(z.p),z.p[2],z.Ai.toFixed(1),z.allow,z.fill.toFixed(1),t.o.chk15?z.x15.toFixed(2):"",memo]))})}
-h+=(KK?'<p class="note rbn" style="margin-top:8px"><b>使えるスリーブ・開口</b>('+esc(o.comp?"スリーブの種類ごとに使える工法(おすすめの"+kmName(o.km)+"で使えないスリーブは、ほかに使える工法の中から一番細く収まるもの。工法名をスリーブの下に表示)":o.km?kmName(o.km)+"の認定で使えるスリーブ":"処理方法が決まらないので、スリーブの種類ごと")+'に、貫通物が入る一番細いサイズ。'+(r.mt!=="AUTO"?'サイズの欄で、判定がOKになるサイズに選び直せます(断面図・選定書もそのサイズになります)。':'')+'「躯体開口」はスリーブなしの躯体の穴で、切りのいい穴径(合わないときだけ5mmきざみ))</p>':'')+'<div class="tw"><table'+(KK?'':' class="tiered"')+'><thead><tr><th class="c1">'+(KK?'スリーブ':'管種')+'</th>'+(KK?'':'<th>基準</th>')+'<th>サイズ</th>'+(KK?'<th>判定</th>':'')+'<th style="text-align:left">占積率<span class="fh"><i></i>縦線＝基準 '+(KK?o.rt+'%':'(段ごと)')+'</span></th><th>外径<br>(mm)</th>'+(KK?'<th>貫通穴面積<br>(mm²)</th>':'')+'<th>内径<br>(mm)</th><th>内断面積<br>(mm²)</th><th>許容断面積<br>'+(KK?'('+o.rt+'%)':'(mm²)')+'</th></tr></thead><tbody>';
+h+=(KK?'<p class="note rbn" style="margin-top:8px"><b>使えるスリーブ・開口</b>('+esc(o.comp?"スリーブの種類ごとに使える工法(おすすめの"+kmName(o.km)+"で使えないスリーブは、ほかに使える工法の中から一番細く収まるもの。工法名をスリーブの下に表示)":o.km?"「"+kmName(o.km)+"」で使えるスリーブ":"処理方法が決まらないので、スリーブの種類ごと")+'に、貫通物が入る一番細いサイズ。'+(r.mt!=="AUTO"?'サイズの欄で、判定がOKになるサイズに選び直せます(断面図・選定書もそのサイズになります)。':'')+'「躯体開口」はスリーブなしの躯体の穴で、切りのいい穴径(合わないときだけ5mmきざみ))</p>':'')+'<div class="tw"><table'+(KK?'':' class="tiered"')+'><thead><tr><th class="c1">'+(KK?'スリーブ':'管種')+'</th>'+(KK?'':'<th>基準</th>')+'<th>サイズ</th>'+(KK?'<th>判定</th>':'')+'<th style="text-align:left">占積率<span class="fh"><i></i>縦線＝基準 '+(KK?o.rt+'%':'(段ごと)')+'</span></th><th>外径<br>(mm)</th>'+(KK?'<th>貫通穴面積<br>(mm²)</th>':'')+'<th>内径<br>(mm)</th><th>内断面積<br>(mm²)</th><th>許容断面積<br>'+(KK?'('+o.rt+'%)':'(mm²)')+'</th></tr></thead><tbody>';
 if(!ps.length)h+='<tr><td colspan="'+(KK?8:7)+'" class="dim">比較管種が選ばれていません('+(KK?'処理方法を選び直してください':'配管の「比較管種」で選んでください')+')</td></tr>';
 ps.forEach(function(q){var P=PIPE[q.K];
 if(!KK){tierRows(q);return}
@@ -2658,13 +2662,13 @@ var h='<tbody class="blk">',first=true;
 if(!ps.length)h+='<tr>'+L+'<td colspan="8">'+(o.err?"-":"管種が選ばれていません")+'</td>'+Rn+'</tr>';
 else ps.forEach(function(q){var nm=PIPE[q.K].t.replace("<br>","");T.forEach(function(t,ti){h+='<tr'+(ti===T.length-1?' class="tl"':' class="tm"')+'>'+(first?L:'')+(ti===0?'<td class="l"'+(T.length>1?' rowspan="'+T.length+'"':'')+'>'+nm+'</td>':'')+trow(t,tq(t,q))+(first?Rn:'')+'</tr>';first=false})});
 return h+'</tbody>'}
-function kCondText(){return '選定方法: 貫通ごとに、貫通物(ケーブル・電線管)の断面積の合計が許容断面積以下となる最小のスリーブ・開口の太さ(占積率による。スリーブは処理方法の認定で使えるもの)/ 選んだ処理方法の条件に合うかを判定し、判定OKのスリーブ・開口を記載(OKがない貫通は検討した全部を記載)'}
+function kCondText(){return '選定方法: 貫通ごとに、貫通物(ケーブル・電線管)の断面積の合計が許容断面積以下となる最小のスリーブ・開口の太さ(占積率による。スリーブは処理方法で使えるもの)/ 選んだ処理方法の条件に合うかを判定し、判定OKのスリーブ・開口を記載(OKがない貫通は検討した全部を記載)'}
 /* 選定書の下に載せる処理方法の短い説明 */
 function kmBrief(m){if(!isMK(m)&&!isUser(m))return m.name+"("+m.law+"。スリーブ: "+kSlDesc(m)+")";var C=kmCond(m);
 return kmName(m)+(isMK(m)?" "+m.mk:"")+": "+kzList(C.kz)+" / "+kOpenText(C)+" / "+(C.fill?"占積率"+C.fill+"%以下":"占積率の管理なし")+(C.tmin?" / 厚さ"+C.tmin+"mm以上":"")+(C.sh!=="r"?" / 丸穴のスリーブ: "+kSlDesc(m):"")+(isMK(m)?"(出典: "+m.src+")":"")}
 function kFootHTML(){var used={};LASTOS.forEach(function(o){if(o.km)used[o.km.k]=o.km;if(o.comp)shownPipes(o).forEach(function(q){if(q.km&&q.kok)used[q.km.k]=q.km})});
 var a=Object.keys(used).map(function(k){return '<p>○'+esc(kmBrief(used[k]))+'</p>'}).join("");
-return '<div><p>○占積率 = 貫通物の断面積の合計 ÷ スリーブの内断面積 × 100(ケーブルは仕上がり外径、電線管は外径の基準寸法で計算)</p><p>○すき間はモルタルその他の不燃材料で埋める(建築基準法施行令 第112条第20項)</p><p>○認定工法の条件は、製品の認定書・施工要領書で必ず確認のこと</p></div><div>'+a+'</div>'}
+return '<div><p>○占積率 = 貫通物の断面積の合計 ÷ スリーブの内断面積(躯体開口は穴の面積、角穴は幅×高さ)× 100(ケーブルは仕上がり外径、電線管は外径の基準寸法で計算)</p><p>○すき間はモルタルその他の不燃材料で埋める(建築基準法施行令 第112条第20項)</p><p>○認定工法の条件は、製品の認定書・施工要領書で必ず確認のこと</p></div><div>'+a+'</div>'}
 function sheetShell(pg){
 var P=PAPER[PJ.ppr]||PAPER.a4;
 var d=document.createElement("div");d.className="sheet";d.style.width=P.w+"px";d.style.height=P.h+"px";
@@ -3798,7 +3802,7 @@ if(q&&q.p)b+=tr(q.K==="HOLE"?"穴径":"スリーブ",esc(kSlLbl(q.K)+' '+q.p[0])
 b+=tr("処理方法",(r.mt==="AUTO"?'自動選定 → ':'')+esc(kmName(m))+(q&&q.km&&q.km!==o.km?sm('このスリーブで使える工法'):''));
 if(m){b+=tr("規定",isMK(m)?(m.st==="hyo"?'日本消防設備安全センターの評定 '+esc(m.no)+sm('防火区画の大臣認定ではない'):'大臣認定 '+esc(m.no)+sm('七号ハ')):isUser(m)?'登録した認定工法'+(String(m.no||"").trim()?' '+esc(String(m.no).trim()):'')+sm('認定書・施工要領書の条件'):esc(m.law));
 b+=tr("工法の条件",esc(isMK(m)||isUser(m)?kmDesc(m):m.d))}
-b+=tr("占積率の上限",rt+'%'+sm(C&&C.fill?'処理方法の上限':m?'処理方法に上限がないため32%(法令に占積率の規定はなく、内線規程の32%を安全側の目安に使う)':'処理方法が決まらないため32%'))}
+b+=tr("占積率の上限",r.sh==="r"&&o.rect&&o.rect.free?'なし'+sm(o.rect.fw+'。角穴は占積率で判定せず、'+rt+'%の面積を目安に出す'):rt+'%'+sm(C&&C.fill?'処理方法の上限':m?'処理方法に上限がないため32%(法令に占積率の規定はなく、内線規程の32%を安全側の目安に使う)':'処理方法が決まらないため32%'))}
 return '<h4>この'+(K?'貫通':'配管')+'の計算条件</h4><table class="fmcd">'+b+'</table>'}
 function ex(){var K=cur===1,el=document.getElementById(K?"fmExK":"fmExC"),os=(LASTOS||[]).map(function(o,i){return {o:o,i:i}}).filter(function(x){return !!x.o.r.kk===K&&!x.o.err&&x.o.total>0});
 if(!os.length){el.innerHTML='<p>計算すると、ここに'+(K?'貫通':'配管')+'の数字を入れた例が出ます。</p>';return}
@@ -3806,7 +3810,7 @@ var key=K?"k":"c";if(!os.some(function(x){return x.i===sel[key]}))sel[key]=os[0]
 var h0='<b>いまの結果で計算すると</b><select aria-label="例にする'+(K?'貫通':'配管')+'">'+os.map(function(x){var rr=x.o.r;return '<option value="'+x.i+'"'+(x.i===sel[key]?' selected':'')+'>'+(x.i+1)+'. '+esc(rr.name||rr.sec||(K?'貫通':'配管'))+'</option>'}).join("")+'</select>',h=sumHTML(o),qq=null;
 var rt=o.r.kk&&o.r.sh==="r"&&o.rect?o.rect.lim:o.rt;
 if(K&&r.sh==="r"){var R=o.rect;
-if(R&&R.area)h+='<div class="fx">S = '+F(R.w,0)+' × '+F(R.h,0)+' = <b>'+F(R.area,0)+'</b> mm² <small>'+(R.area/1e6).toFixed(3)+'m²</small></div><div class="fx">占積率 = '+F(o.total,1)+' ÷ '+F(R.area,0)+' × 100 = <b>'+R.fill.toFixed(1)+'</b>% <small>'+(R.free?'上限なし(登録した工法に占積率の入力がありません)':'上限 '+n2(rt)+'%')+'</small></div>';
+if(R&&R.area)h+='<div class="fx">S = '+F(R.w,0)+' × '+F(R.h,0)+' = <b>'+F(R.area,0)+'</b> mm² <small>'+(R.area/1e6).toFixed(3)+'m²</small></div><div class="fx">占積率 = '+F(o.total,1)+' ÷ '+F(R.area,0)+' × 100 = <b>'+R.fill.toFixed(1)+'</b>% <small>'+(R.free?'上限なし('+R.fw+')':'上限 '+n2(rt)+'%')+'</small></div>';
 if(R)h+='<div class="fx">'+(R.free?'S目安('+n2(rt)+'%のとき)':'S必要')+' = '+F(o.total,1)+' ÷ ('+n2(rt)+' ÷ 100) = <b>'+mmUp(R.need)+'</b> mm² <small>'+m2Up(R.need)+'m²</small></div>'+(R.w?'<div class="fx">'+(R.free?'H目安':'H必要')+' = '+mmUp(R.need)+' ÷ '+F(R.w,0)+' → <b>'+(Math.ceil(R.need/R.w/5)*5)+'</b> mm</div>':'');
 h+=R&&R.area?'<p class="'+(o.kok?'fmok':'fmng')+'">判定 '+(o.kok?'OK':'NG')+'</p>':''}
 else{var q=pick(o);if(!q){el.innerHTML=h0+cond(o,null)+'<h4>式</h4>'+h+'<p>入る管がありません。</p>';bind();return}qq=q;if(q.lim)rt=q.lim;
