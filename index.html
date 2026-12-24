@@ -602,7 +602,7 @@ body.km .conly{display:none!important}
 .fmtabs button[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .fmb2{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 .fmb2 h3{font-size:.95rem;margin:16px 0 6px;color:var(--acc)}
-.fmb2 .fx{font-size:1.02rem;background:var(--brb);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0;overflow-x:auto;white-space:nowrap}
+.fmb2 .fx{font-size:.92rem;background:var(--brb);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0;overflow-x:auto;white-space:nowrap}
 .fmb2 .fx small{font-family:var(--font);font-size:.78rem;color:var(--sub);margin-left:6px;display:inline-block}
 .fmex .fx{white-space:normal;overflow-wrap:anywhere}
 .fmb2 p,.fmb2 li{font-size:.85rem;color:var(--sub);margin:4px 0}
@@ -611,7 +611,7 @@ body.km .conly{display:none!important}
 .fmb2 th,.fmb2 td{border:1px solid var(--line);padding:4px 6px;text-align:center}
 .fmb2 th{background:var(--head);font-weight:700}
 .fmb2 .gl td{text-align:left;color:var(--ink)}
-.fmb2 .gl td:first-child{font-size:.98rem;white-space:nowrap;text-align:center;width:5.2em}
+.fmb2 .gl td:first-child{font-size:.9rem;white-space:nowrap;text-align:center;width:5.2em}
 .fmex{border:1px solid var(--acc);border-radius:10px;padding:8px 10px;margin:8px 0}
 .fmex select{font:inherit;font-size:16px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin:2px 0 6px}
 .fmex .fx{background:var(--card)}
@@ -3987,7 +3987,7 @@ rdr.readAsText(f)});
 /* 電線管選定と区画貫通選定は、いま開いている方の式だけ出す */
 var T=["fmC","fmK"],cur=0,sel={c:0,k:0};
 function tab(k){cur=k;T.forEach(function(id,i){var pn=document.getElementById(id);pn.hidden=i!==k;if(i===k)pn.scrollTop=0});document.getElementById("fmdT").textContent="計算式("+(k?"区画貫通選定":"電線管選定")+")";ex()}
-function F(x,n){return (Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toLocaleString("ja-JP",{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:x>=1e5})}
+function F(x,n){return (Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toLocaleString("ja-JP",{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:!n||x>=1e5})}
 function pick(o){var fk=figK(o),ps=shownPipes(o).filter(function(q){return q.p}),q=null;
 if(o.r.kk){q=ps.filter(function(x){return x.kok})[0]||ps[0]}else{q=ps.filter(function(x){return x.K===fk})[0]||ps[0]}return q}
 function sumHTML(o){var its=(o.its||[]).filter(function(t){return !t.bad&&t.a1!=null});if(!its.length)return "";
@@ -4026,8 +4026,8 @@ var dd=q.p[2],nm=K?kSlLbl(q.K)+' '+q.p[0]:PIPE[q.K].s+' '+q.p[0];
 h+='<p>'+esc(nm)+'(内径 '+dd+'mm'+(pipeOD(q.p)?'・外径 '+podT(q.p)+'mm':'')+')</p>';
 if(K)h+='<div class="fx">Sh = π × ('+(pipeOD(q.p)||dd)+' ÷ 2)² = <b>'+F(holeA(q),0)+'mm²</b> <small>貫通穴面積</small></div>';
 h+='<div class="fx">Ai = π × ('+dd+' ÷ 2)² = <b>'+F(q.Ai,1)+'mm²</b></div>'+
-'<div class="fx">Aa = '+F(q.Ai,1)+' × '+rt+' ÷ 100 = <b>'+F(q.allow,0)+'mm²</b> <small>切り捨て</small></div>'+
-'<div class="fx">ΣA '+F(o.total,1)+' ≦ Aa '+F(q.allow,0)+' <small>'+(o.total<=q.allow+1e-9?'収容可':'収容不可')+'</small></div>'+
+'<div class="fx">Aa = '+F(q.Ai,1)+' × '+rt+' ÷ 100 = <b>'+q.allow+'mm²</b> <small>切り捨て</small></div>'+
+'<div class="fx">ΣA '+F(o.total,1)+' ≦ Aa '+q.allow+' <small>'+(o.total<=q.allow+1e-9?'収容可':'収容不可')+'</small></div>'+
 '<div class="fx">占積率 = '+F(o.total,1)+' ÷ '+F(q.Ai,1)+' × 100 = <b>'+q.fill.toFixed(1)+'%</b> <small>'+(K?(kFree(q.km||o.km)?'目安 ':'上限 '):'基準 ')+rt+'%</small></div>';
 if(!K&&o.chk15&&q.x15!=null)h+='<div class="fx">d ÷ D = '+dd+' ÷ '+F(o.maxOd,1)+' = <b>'+q.x15.toFixed(2)+'</b> ≧ 1.5 <small>'+(q.x15>=1.5-1e-9?'OK':'NG')+'</small></div>';
 if(K)h+='<p class="'+(q.kok&&!o.part?'fmok':'fmng')+'">判定 '+(!q.kok?'NG':o.part?'要確認(計算に入っていない欄があります)':'OK')+((q.km||o.km)?'('+esc(kmName(q.km||o.km))+')':'')+'</p>'}
