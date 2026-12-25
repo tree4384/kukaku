@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>区画貫通選定</title>
-<script>window.APP_V="kukaku-52";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
+<script>window.APP_V="kukaku-53";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
 <meta name="description" content="貫通物(ケーブル・電線管)から区画貫通のスリーブ・開口の太さを出し、処理方法(認定工法)の条件に合うかを判定。区画貫通選定書をPDF・Excel・DXFで出力します。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -3664,7 +3664,7 @@ if(act==="pkall"){var sa=shownPK(r);setShowDef(sa);rows.forEach(function(x){x.sh
 if(act==="dup"){var c=normRow(JSON.parse(JSON.stringify(r)));c.id=nextId++;c.name=(r.name||(r.kk?"貫通":"配管")+(i+1))+"(コピー)";c.cl=false;rows.splice(i+1,0,c);renderRows();mark();save();goCard(i+1);return}
 if(act==="del"){rows.splice(i,1);if(!rows.length)rows.push(defRow());renderRows();mark();save();goCard(Math.min(i,rows.length-1),true);return}});
 $("add").addEventListener("click",function(){rows.push(defRow());renderRows();mark();save();goCard(rows.length-1)});
-$("go").addEventListener("click",function(){if(window.resOpen)resOpen("rcL");runCalc();if(!needCheck()&&window.matchMedia("(max-width:1099px)").matches)$("rcL").scrollIntoView({block:"start",behavior:"smooth"})});
+$("go").addEventListener("click",function(){if(window.resOpen)resOpen("rcL");runCalc();if(!needCheck()&&window.matchMedia("(max-width:1099px)").matches)RN.to($("rcL"))});
 $("pdf").addEventListener("click",makePdf);
 $("copy").addEventListener("click",function(){
 if(!$("stale").hidden)runCalc(); /* 入力を変えて「計算」を押す前なら、先に計算し直す(PDF・Excel と同じ) */
@@ -4707,9 +4707,9 @@ ONE(true)})();
 </script>
 <script id="ds-rn">
 /* 幹線・配管のタブのバーを画面の上に残す(ds-rn-css と組。3つの計算アプリで中身は同じ)。
-   RN.h()=画面の上でバーがふさいでいる高さ。RN.back()=タブを押した・追加したときに、いちばん上(最初に写る画面)へ戻す(持ち主「タブページを入れ替えたときは1番上の最初写る画面に戻る」「上に戻るためにスクロールするの面倒やから、ショートカット的な感じでも使える」。今いるタブをもう一度押しても戻る)。横に払って切り替えたときは縦に動かさない。 */
+   RN.h()=画面の上でバーがふさいでいる高さ。RN.to(結果)=「計算」のあとに結果までスクロールする。RN.back()=タブを押した・追加したときに、いちばん上(最初に写る画面)へ戻す(持ち主「タブページを入れ替えたときは1番上の最初写る画面に戻る」「上に戻るためにスクロールするの面倒やから、ショートカット的な感じでも使える」。今いるタブをもう一度押しても戻る)。横に払って切り替えたときは縦に動かさない。 */
 (function(){"use strict";
-var H=document.documentElement,L=document.querySelectorAll(".rnav"),MQ=window.matchMedia("(min-height:481px)"),t=0,hh=0;if(!L.length)return;
+var H=document.documentElement,L=document.querySelectorAll(".rnav"),MQ=window.matchMedia("(min-height:481px)"),t=0,hh=0,to=null;if(!L.length)return;
 function cur(){for(var i=0;i<L.length;i++)if(L[i].getClientRects().length)return L[i];return null}
 function top(n){return parseFloat(getComputedStyle(n).top)||0}
 /* バーのすぐ下のカードの入れ物がバーの後ろに入ったら、止まっている */
@@ -4717,7 +4717,13 @@ function under(n){var b=n.nextElementSibling;return b?n.getBoundingClientRect().
 function upd(){t=0;var n=cur();if(!n)return;var h=n.offsetHeight;if(h!==hh){hh=h;H.style.setProperty("--rnh",h+"px")}n.classList.toggle("stk",MQ.matches&&under(n)>1)}
 function ask(){if(!t)t=requestAnimationFrame(upd)}
 window.RN={h:function(){var n=cur();return n&&MQ.matches?top(n)+n.offsetHeight:parseFloat(getComputedStyle(H).paddingTop)||0},
-back:function(){if(window.scrollY<=1)return;var rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:0,behavior:rm?"auto":"smooth"})}};
+back:function(){if(window.scrollY<=1)return;var rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:0,behavior:rm?"auto":"smooth"})},
+/* 「計算」のあと、スクロールしながら結果の見出しまで行く(持ち主「計算を押すと、スクロールしながら飛ぶ感じにして」)。キーボードが閉じるのと重なるなどで途中で止まったら、もう一度だけ続きを動かす。指が触れたら、そこでやめる */
+to:function(el){var rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches,n=0,y=-1,k=0,E=["touchstart","wheel","keydown","mousedown"],go=function(){el.scrollIntoView({block:"start",behavior:rm?"auto":"smooth"})};
+function end(){clearInterval(T);E.forEach(function(e){window.removeEventListener(e,end,true)})}
+if(to)to();to=end;go();var T=setInterval(function(){var v=Math.round(window.scrollY),d;if(v!==y){y=v;k=0;return}if(++k<2)return;
+d=el.getBoundingClientRect().top-(parseFloat(getComputedStyle(H).scrollPaddingTop)||0);if(!el.getClientRects().length||Math.abs(d)<2||n++||(d>0&&v+window.innerHeight>=H.scrollHeight-1)){end();return}k=0;go()},100);
+E.forEach(function(e){window.addEventListener(e,end,{capture:true,passive:true})})}};
 window.addEventListener("scroll",ask,{passive:true});window.addEventListener("resize",ask);
 if(window.ResizeObserver){var ro=new ResizeObserver(ask);Array.prototype.forEach.call(L,function(n){ro.observe(n)})}
 /* 向きを変えると(横向きではバーを残さない)、Android の Chrome は上に残したバーを基準に画面を合わせ直して、見ていた結果から入力へ飛ぶ。バーのすぐ下に見えていた部品を覚えておき、同じ高さへ戻す */
