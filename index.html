@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>区画貫通選定</title>
-<script>window.APP_V="kukaku-54";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
+<script>window.APP_V="kukaku-55";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
 <meta name="description" content="貫通物(ケーブル・電線管)から区画貫通のスリーブ・開口の太さを出し、処理方法(認定工法)の条件に合うかを判定。区画貫通選定書をPDF・Excel・DXFで出力します。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -1157,7 +1157,7 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:.88}
 .itx>svg,.nmx .chr{color:var(--acc)}
 .itx:active,.nmx:active,.itn:active{background:var(--pickb)}
 .itx.it2{min-height:3.2rem}
-.need .itx,button.need{border-color:var(--ng)!important}
+.need .itx,button.need,.ito .need{border-color:var(--ng)!important}
 /* ----- ボタン ----- */
 .btn{border-radius:6px;font-weight:800}
 .btn.pri{box-shadow:none;letter-spacing:.06em}
@@ -1568,10 +1568,10 @@ dialog.wsd::backdrop{background:rgba(0,0,0,.35)}
 .wsl{position:relative;box-sizing:border-box;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--wh)/2 - 21px) 0;scrollbar-width:none;outline:none;touch-action:pan-y}
 .wsl::-webkit-scrollbar{display:none}
 .wsw:has(.wsl:focus-visible) .wsm{box-shadow:inset 0 0 0 2px var(--acc)}
-.wsi{box-sizing:border-box;height:42px;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:1.05rem;line-height:1.2;color:var(--sub);white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
+.wsi{box-sizing:border-box;height:42px;display:flex;align-items:center;/* 左の線をそろえ、かたまりごと真ん中に置く(--bw=いちばん長い名前の幅) */justify-content:flex-start;padding:0 8px 0 max(8px,calc((100% - var(--bw,0px))/2));font-size:1.05rem;line-height:1.2;color:var(--sub);white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
 .wsi span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .wsi.on{font-size:1.16rem;font-weight:800;color:var(--acc)}
-.wsi.s1{font-size:.92rem}.wsi.s2{font-size:.8rem;line-height:1.25}.wsi.s2 span{white-space:normal;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.wsi.s1{font-size:.92rem}.wsi.s2{font-size:.8rem;line-height:1.25}.wsi.s2 span{white-space:normal;text-align:left;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .wsf{padding:10px 14px 14px}.wsf .btn{width:100%;min-height:3rem;font-size:1rem}
 @media (max-height:480px){dialog.wsd{padding:8px;--wh:max(126px,min(210px,100dvh - 150px))}.wsh{padding-block:2px 0}.wsw{margin-top:0}.wsf{padding-block:8px}}
 </style>
@@ -1661,9 +1661,9 @@ dialog.wsd::backdrop{background:rgba(0,0,0,.35)}
 
 <h3>占積率(管の太さ)</h3>
 <dl class="rgd">
-<dt>規定</dt><dd>内線規程 3110-5 参照</dd>
-<dt>中身</dt><dd>貫通物(ケーブル・電線管)の断面積の合計を、管の内断面積の32%以下にする。管の屈曲が少なく、引き入れ・引き替えが容易な場合は48%以下。</dd>
-<dt>使い方</dt><dd><span class="conly">32%・48%のそれぞれで、断面積の合計が許容断面積以下になる一番細い管を出します。「＋ 任意の占積率を追加」で入れた%でも出します。どちらで選ぶかは配管ごとに決めてください。</span><span class="konly">区画貫通では、処理方法の占積率の上限で判定します。上限のない処理方法(金属管で貫通・鋼製スリーブを両側1m以上出す・告示1422号などの法令による方法)の丸穴は、32%で一番細いスリーブ・穴を選びます。角穴は占積率では判定せず、占積率32%になる面積を目安に出します。法令には占積率の規定はなく、内線規程の電線管の基準(32%)を安全側の目安として使っています。実際の開口は、貫通物が通り、すき間を不燃材料で埋められる大きさでよいです。計算結果の棒は、全長がスリーブの内断面積(躯体開口は穴の面積、角穴は幅×高さ)で、塗った部分が貫通物の占める割合、縦線が上限(なければ目安の32%)の位置です。</span>許容断面積(内断面積×%)は1mm²未満を切り捨てます。</dd>
+<dt>規定</dt><dd>内線規程 3110-5(管の太さの選定)参照</dd>
+<dt>中身</dt><dd>管に入れる絶縁電線の断面積の合計を、管の内断面積の32%以下にする。管の屈曲が少なく、引き入れ・引き替えが容易な場合は48%以下。</dd>
+<dt>使い方</dt><dd>貫通物(ケーブル・電線管)にも同じ割合を使います。<span class="conly">32%・48%のそれぞれで、断面積の合計が許容断面積以下になる一番細い管を出します。「＋ 任意の占積率を追加」で入れた%でも出します。どちらで選ぶかは配管ごとに決めてください。</span><span class="konly">区画貫通では、処理方法の占積率の上限で判定します。上限のない処理方法(金属管で貫通・鋼製スリーブを両側1m以上出す・告示1422号などの法令による方法)の丸穴は、32%で一番細いスリーブ・穴を選びます。角穴は占積率では判定せず、占積率32%になる面積を目安に出します。法令には占積率の規定はなく、内線規程の電線管の基準(32%)を安全側の目安として使っています。実際の開口は、貫通物が通り、すき間を不燃材料で埋められる大きさでよいです。計算結果の棒は、全長がスリーブの内断面積(躯体開口は穴の面積、角穴は幅×高さ)で、塗った部分が貫通物の占める割合、縦線が上限(なければ目安の32%)の位置です。</span>許容断面積(内断面積×%)は1mm²未満を切り捨てます。</dd>
 </dl>
 
 <h3 class="conly">ケーブル1本のときの内径</h3>
@@ -1836,7 +1836,7 @@ dialog.wsd::backdrop{background:rgba(0,0,0,.35)}
 <div class="fx">d ≧ 1.5 × D <small>内線規程 3165節 参照</small></div>
 <p>電線管を含むときは、この1.5倍の確認はしません。</p>
 <h3>根拠</h3>
-<ul><li>占積率32%・48%: 内線規程 3110-5 参照</li><li>管の内径: 厚鋼・薄鋼・ねじなしは JIS C 8305、VEは JIS C 8430、PF・CDは JIS C 8411 製品の近似内径、FEPは JIS C 3653 附属書1相当の製品の値</li></ul>
+<ul><li>占積率32%・48%: 内線規程 3110-5(管の太さの選定)参照</li><li>管の内径: 厚鋼・薄鋼・ねじなしは JIS C 8305、VEは JIS C 8430、PF・CDは JIS C 8411 製品の近似内径、FEPは JIS C 3653 附属書1相当の製品の値</li></ul>
 </div>
 <div class="fmb2" id="fmK" hidden>
 <div class="fmex" id="fmExK"></div>
@@ -1920,8 +1920,9 @@ function open(s){if(!D)make();if(D.open)return;S=s;O=Array.prototype.filter.call
 D.querySelector("#wsT").textContent=name(s);L.setAttribute("aria-label",name(s));L.textContent="";cur=-1;
 O.forEach(function(o){var d=document.createElement("div"),n=document.createElement("span");d.className="wsi";d.setAttribute("role","option");d.setAttribute("aria-selected","false");n.textContent=cl(o.textContent);d.appendChild(n);L.appendChild(d)});
 D.showModal();
-/* 長い名前は字を小さく、それでも入らなければ2行 */
-Array.prototype.forEach.call(L.children,function(d){d.classList.add("on");var n=d.firstChild;if(n.scrollWidth>n.clientWidth+1){d.classList.add("s1");if(n.scrollWidth>n.clientWidth+1)d.classList.replace("s1","s2")}d.classList.remove("on")});
+/* 長い名前は字を小さく、それでも入らなければ2行。いちばん長い名前の幅で、左の線を決める */
+var bw=0;L.style.removeProperty("--bw");
+Array.prototype.forEach.call(L.children,function(d){d.classList.add("on");var n=d.firstChild;if(n.scrollWidth>n.clientWidth+1){d.classList.add("s1");if(n.scrollWidth>n.clientWidth+1)d.classList.replace("s1","s2")}bw=Math.max(bw,n.offsetWidth+1);d.classList.remove("on")});L.style.setProperty("--bw",bw+"px");
 L.scrollTop=Math.max(0,O.indexOf(s.options[s.selectedIndex]))*H;look();L.closest(".wsp").focus({preventScroll:true})}
 document.addEventListener("click",function(e){var s=hit(e),a,x;if(!s)return;e.preventDefault();
 /* 文字を入れている途中なら、先に確定する(閉じたあとにキーボードが出ないように)。描き直されたら、同じ場所のものを探し直す */
@@ -2866,7 +2867,7 @@ var dx=e.target.closest("[data-dxf]");if(dx){saveDxf(dx);return}
 var fz=e.target.closest(".fgp");if(fz){figZoom(fz);return}
 var a=e.target.closest("[data-fall]");
 if(a){var K=a.getAttribute("data-fall");PJ.fk=K;rows.forEach(function(r){r.k=K});save();refreshFigs();return}
-var b=e.target.closest("[data-fk]");if(!b||e.target.closest("select"))return;var blk=b.closest(".rb");if(!blk)return;var o=LASTOS[+blk.getAttribute("data-oi")];if(!o)return;
+var b=e.target.closest("[data-fk]");if(!b||e.target.closest("select,.kszw"))return;/* .kszw=指の画面でホイールを開く枠 */var blk=b.closest(".rb");if(!blk)return;var o=LASTOS[+blk.getAttribute("data-oi")];if(!o)return;
 var K=b.getAttribute("data-fk"),FT=b.hasAttribute("data-ft")?+b.getAttribute("data-ft"):null;if(o.r.k===K&&b.tagName==="TR"&&(FT==null||FT===(o.r.ft||0)))return;o.r.k=K;if(FT!=null)o.r.ft=FT;PJ.fk=K;save();refreshFig(blk,o);schedPv();
 var nb=blk.querySelector('.fk[data-fk="'+K+'"]');if(nb&&b.tagName==="BUTTON")nb.focus()});
 /* 選定書の断面図ページ。A4は3×2、A3は4×3 */
@@ -3375,7 +3376,7 @@ r.items.map(function(it,i){return itemHTML(it,i,r)}).join("")+
 '<button type="button" class="secx" data-act="togb">たたむ</button></div></article>'}
 function renderRows(){var el=$("rows");el.innerHTML=rows.map(function(r,i){return rowHTML(r,i+1)}).join("");el.classList.toggle("one",rows.length<2);renderChips()}
 /* ===== 横スクロールの移動 ===== */
-var CUR_I=0,scT=0;
+var CUR_I=0,scT=0,goT=0,goI=-1;
 function rmotion(){return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)}
 function cardEls(){return $("rows").querySelectorAll(".rc")}
 var ADDB=null;
@@ -3398,16 +3399,20 @@ $("rcount").textContent=(i+1)+" / "+rows.length;$("rPrev").disabled=i<=0;$("rNex
 var fitRO=window.ResizeObserver?new ResizeObserver(function(){fitRows()}):null,fitEl=null;
 function fitRows(){var box=$("rows"),c=cardEls()[CUR_I];if(!c){box.style.height="";return}
 if(fitRO&&fitEl!==c){if(fitEl)fitRO.unobserve(fitEl);fitRO.observe(c);fitEl=c}
-var h=c.offsetHeight;box.style.height=h?(h+8)+"px":""}
+var h=c.offsetHeight,v=(h+8)+"px";if(h&&box.style.height!==v)box.style.height=v}
 if(window.MutationObserver)new MutationObserver(function(){fitRows()}).observe($("rows"),{childList:true});
-function goCard(i,instant){var cs=cardEls();if(!cs.length)return;i=Math.max(0,Math.min(cs.length-1,i));setActive(i);
+/* 行き先に着くまでは、通りすぎるページに印を移さない(goI。着いた・指が触れた・1.2秒たったら解く) */
+function goEnd(){clearTimeout(goT);goI=-1}
+function goCard(i,instant){var cs=cardEls();if(!cs.length)return;i=Math.max(0,Math.min(cs.length-1,i));setActive(i);goEnd();goI=i;goT=setTimeout(function(){goEnd();goSee()},1200);
 $("rows").scrollTo({left:cs[i].offsetLeft,behavior:(instant||rmotion())?"auto":"smooth"});
 if(window.RN&&!instant)RN.back()}
-$("rows").addEventListener("scroll",function(){if(scT)return;scT=requestAnimationFrame(function(){scT=0;var el=$("rows"),cs=cardEls(),best=0,bd=1e9;for(var k=0;k<cs.length;k++){var d=Math.abs(cs[k].offsetLeft-el.scrollLeft);if(d<bd){bd=d;best=k}}if(best!==CUR_I)setActive(best)})},{passive:true});
+["touchstart","wheel","pointerdown"].forEach(function(t){$("rows").addEventListener(t,goEnd,{passive:true})});
+function goSee(){scT=0;var el=$("rows"),cs=cardEls(),best=0,bd=1e9;if(!el.clientWidth)return;if(goI>=0&&cs[goI]){if(Math.abs(cs[goI].offsetLeft-el.scrollLeft)>2)return;goEnd()}for(var k=0;k<cs.length;k++){var d=Math.abs(cs[k].offsetLeft-el.scrollLeft);if(d<bd){bd=d;best=k}}if(best!==CUR_I)setActive(best)}
+$("rows").addEventListener("scroll",function(){if(!scT)scT=requestAnimationFrame(goSee)},{passive:true});
 $("chips").addEventListener("click",function(e){var b=e.target.closest("[data-ci]");if(b)goCard(+b.getAttribute("data-ci"))});
 $("rPrev").addEventListener("click",function(){goCard(CUR_I-1)});
 $("rNext").addEventListener("click",function(){goCard(CUR_I+1)});
-function rerenderCard(r){var card=$("rows").querySelector('.rc[data-id="'+r.id+'"]');if(!card)return;var pos=rows.indexOf(r)+1;var tmp=document.createElement("div");tmp.innerHTML=rowHTML(r,pos);card.replaceWith(tmp.firstChild)}
+function rerenderCard(r){var card=$("rows").querySelector('.rc[data-id="'+r.id+'"]');if(!card)return;var pos=rows.indexOf(r)+1;var tmp=document.createElement("div");tmp.innerHTML=rowHTML(r,pos);var nw=tmp.firstChild,nd=card.querySelector(".need");card.replaceWith(nw);/* ほかの欄を直しても、まだ足りない欄の赤は残す */if(nd)needMark(nw)}
 function liveCard(card,r){card.querySelector(".isum").innerHTML=isumHTML(r);card.querySelector(".iwarn").textContent=iwarnHTML(r);card.querySelector(".sum").innerHTML=sumText(r,rows.indexOf(r))}
 function onField(e){
 var card=e.target.closest(".rc");if(!card)return;var r=rowById(card.getAttribute("data-id"));if(!r)return;
@@ -4270,7 +4275,7 @@ function sm(t){return ' <small>'+t+'</small>'}
 function cond(o,q){var r=o.r,K=!!r.kk,b="";
 b+=tr(K?"貫通物":"入れる物",(o.its||[]).filter(function(t){return !t.bad}).map(function(t){return esc(t.lbl)+' 外径'+esc(t.odT)+'mm × '+t.n+(t.fl?sm('平形(短径×長径)'):'')}).join('<br>'));
 if(!K){var man=(o.tiers||[]).filter(function(t){return t.man})[0];
-b+=tr("占積率の基準",'32%(一般)・48%(屈曲が少なく、引き入れ・引き替えが容易)'+(man?'・任意 '+man.rt+'%':'')+sm('内線規程 3110-5 参照。下の式は'+o.rt+'%で計算'));
+b+=tr("占積率の基準",'32%(一般)・48%(屈曲が少なく、引き入れ・引き替えが容易)'+(man?'・任意 '+man.rt+'%':'')+sm('内線規程 3110-5(管の太さの選定)参照。下の式は'+o.rt+'%で計算'));
 b+=tr("1.5倍の確認",o.chk15?'する(ケーブル1本)'+sm('内径 ≧ 外径'+n2(o.maxOd)+'mm × 1.5 = '+n2(1.5*o.maxOd)+'mm。内線規程 3165節 参照'):o.off15?'しない(配管カードで省略)'+sm('内線規程 3165-1'):o.hasP?'しない(電線管を含む)':o.cnt>1?'しない(2本以上)':'しない');
 if(q&&q.p)b+=tr("管の内径",esc(PIPE[q.K].s+' '+q.p[0])+' '+q.p[2]+'mm'+sm(DIMSRC[q.K]||'一覧外で入れた内径'))}
 else{var m=(q&&q.km)||o.km,C=kmCond(m),rt=r.sh==="r"&&o.rect?o.rect.lim:(q&&q.lim)||o.rt,t=kmNum(r.kt);
@@ -4524,25 +4529,28 @@ window.addEventListener("load",function(){navigator.serviceWorker.register("sw.j
 function needMsg(box,txt){var n=box.nextElementSibling;if(!(n&&n.classList.contains("needm"))){var p=document.createElement("p");p.className="needm";p.textContent=txt;box.parentNode.insertBefore(p,box.nextSibling)}}
 /* 足りない欄が見えていれば画面は動かさない。上のタブのバー・下の「計算」やタブに隠れているときだけ、見える所まで動かす */
 function needShow(el,go){var r=el.getBoundingClientRect(),n=el.querySelector(".needm")||el.nextElementSibling,m=n&&n.classList.contains("needm")?n.getBoundingClientRect().bottom:r.bottom,t=window.RN?RN.h():0,b=window.innerHeight;
-[$(go),document.querySelector(".vtab")].forEach(function(x){if(!x||!x.getClientRects().length)return;var q=x.getBoundingClientRect();if(q.top>r.top)b=Math.min(b,q.top)});
+[$(go).closest(".btns")||$(go),document.querySelector(".vtab")].forEach(function(x){if(!x||!x.getClientRects().length)return;var q=x.getBoundingClientRect();if(q.top>r.top)b=Math.min(b,q.top)});
 if(r.top<t+4||Math.max(r.bottom,m)>b)el.scrollIntoView({block:"center",behavior:pkRM()?"auto":"smooth"})}
+/* カード1枚の足りない欄に赤い印を付け、一番上の足りない行を返す。種類「その他」の外径・本数も見る */
+function needMark(card){var first=null,its=card.querySelectorAll(".it.itc,.it.ito"),any=Array.prototype.some.call(its,function(it){var x=it.querySelector(".itx");return !x||!x.classList.contains("emp")}),oth=card.querySelector(".it:not(.itc):not(.ith)");
+Array.prototype.forEach.call(its,function(it,k){var x=it.querySelector(".itx"),n=it.querySelector(".itn"),t="";
+if(x){var e=x.classList.contains("emp");if(e){if(!any&&!oth&&k===0){x.classList.add("need");t="ここを選んでください(種類・サイズ・本数)"}}else if(n&&n.classList.contains("emp")){n.classList.add("need");t="本数を入れてください"}}
+else{var L=[];[["od","外径"],["n","本数"]].forEach(function(q){var f=it.querySelector('[data-g="'+q[0]+'"]');if(f&&!(+f.value>0)){f.classList.add("need");L.push(q[1])}});if(L.length)t=L.join("と")+"を入れてください"}
+if(t){needMsg(it,t);if(!first)first=it}});return first}
+/* 「その他」の行は作り直さずに値だけ変わるので、入ったら消す */
+document.addEventListener("input",function(e){var f=e.target,it=f.closest&&f.closest(".it.ito");if(!it||!f.classList.contains("need")||!(+f.value>0))return;f.classList.remove("need");var L=[];it.querySelectorAll(".need").forEach(function(x){L.push(x.getAttribute("data-g")==="od"?"外径":"本数")});var m=it.nextElementSibling;if(m&&m.classList.contains("needm")){if(L.length)m.textContent=L.join("と")+"を入れてください";else m.remove()}});
 /* 見ているカードに足りない欄があれば true(「計算」は結果へ動かない) */
 function needCheck(){var first=null,cur=cardEls()[CUR_I];
-Array.prototype.forEach.call(document.querySelectorAll("#rows .rc"),function(card){var its=card.querySelectorAll(".it.itc");if(!its.length)return;
-var any=Array.prototype.some.call(its,function(it){var x=it.querySelector(".itx");return x&&!x.classList.contains("emp")});
-var oth=card.querySelector(".it:not(.itc):not(.ith)");
-Array.prototype.forEach.call(its,function(it,k){var x=it.querySelector(".itx"),n=it.querySelector(".itn");
-var nx=!any&&!oth&&k===0&&x&&x.classList.contains("emp"),nn=x&&!x.classList.contains("emp")&&n&&n.classList.contains("emp");
-if(nx)x.classList.add("need");if(nn)n.classList.add("need");
-if(nx||nn){needMsg(it,nx?"ここを選んでください(種類・サイズ・本数)":"本数を入れてください");if(!first&&card===cur)first=it}})});
+Array.prototype.forEach.call(document.querySelectorAll("#rows .rc"),function(card){var f=needMark(card);if(f&&card===cur&&!card.classList.contains("cl"))first=f});
 if(first)needShow(first,"go");return !!first}
 
 /* ===== 横にスワイプして最後のカードの先まで行くと、自動で次のカードを追加する(「＋ 追加」を押すのと同じ) ===== */
 function swipeAdd(listId,btnId,label){var L=$(listId),B=$(btnId);if(!L||!B||!window.IntersectionObserver)return;
 var g=document.createElement("div");g.className="rcadd";g.setAttribute("aria-hidden","true");g.innerHTML='<span>＋</span><b>'+label+'</b><small>このまま横にスワイプで追加</small>';
-var busy=0;function place(){if(L.lastElementChild!==g)L.appendChild(g)}
+var busy=0,tm=0;function add(){tm=0;busy=Date.now();B.click()}function place(){if(L.lastElementChild!==g)L.appendChild(g)}
 new MutationObserver(place).observe(L,{childList:true});place();
-new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=.55&&Date.now()-busy>1500){busy=Date.now();B.click()}})},{root:L,threshold:[.55]}).observe(g)}
+/* 追加した直後(1.5秒)は待ち、まだ板が見えていれば追加する */
+new IntersectionObserver(function(es){var e=es[es.length-1],w=1500-(Date.now()-busy);clearTimeout(tm);if(!e.isIntersecting||e.intersectionRatio<.55)return;if(w<0)add();else tm=setTimeout(add,w)},{root:L,threshold:[.55]}).observe(g)}
 swipeAdd("rows","add","貫通を追加");
 
 /* カードの「削除」は2回押し(1回目で「もう一度で削除」に変わる。3秒で戻る) */
@@ -4648,7 +4656,7 @@ document.querySelectorAll(SEL).forEach(add);
 document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.open&&d.matches&&d.matches(SEL))add(d)},true)})();
 </script>
 
-<script>window.VT_APP={q:function(){return CUR},k:'kk',n:'選定書',d:function(){if(!document.getElementById('stale').hidden)runCalc();else renderPreview()}}</script>
+<script>window.VT_APP={q:function(){return CUR},k:'kk',n:'選定書',d:function(){if(!document.getElementById('stale').hidden)runCalc();else renderPreview()},b:function(){goCard(CUR_I,true)}}</script>
 <script id="ds-vt">
 /* 画面の下の切り替え「入力・結果 ｜ 計算書(選定書)」。電圧降下・配管選定・区画貫通選定で中身は同じ。違うのは前の1行 VT_APP(現場の見分け・名前・描き直し)だけ。
    計算書には、全部の幹線・配管・貫通が1つにまとまって入る(数はタブに出さない。持ち主「横の回路数は要らない」)。開くときに入力が変わっていれば、先に計算し直す。
@@ -4668,6 +4676,8 @@ function key(){try{return String(C.q())}catch(e){return ""}}
 function go(v){var c=cur(),y=0;if(v!==c){Y[c]=window.scrollY||0;YK[c]=key();y=YK[v]===key()?Y[v]||0:0;if(v==="out")B.setAttribute("data-vt","out");else B.removeAttribute("data-vt");
 try{SS.setItem("vt",C.k+"|"+v)}catch(e){}
 draw()}
+/* 隠れている間に幅が変わると、横の位置が別のページ(や「＋ 追加」の板)に残っている。戻ったらすぐ今のページへ合わせる */
+if(v==="in"&&v!==c&&C.b)C.b();
 if(v==="out"){open();if(v!==c||document.querySelector("#pv.stale,#hpv.stale"))C.d()}
 window.scrollTo(0,y);
 /* 計算書が少し遅れて描き直されると、一瞬短くなって位置がずれることがあるので、描き終わってからもう一度合わせる */
