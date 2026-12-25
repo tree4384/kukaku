@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>区画貫通選定</title>
-<script>window.APP_V="kukaku-46";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
+<script>window.APP_V="kukaku-47";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
 <meta name="description" content="貫通物(ケーブル・電線管)から区画貫通のスリーブ・開口の太さを出し、処理方法(認定工法)の条件に合うかを判定。区画貫通選定書をPDF・Excel・DXFで出力します。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -1490,7 +1490,6 @@ return h+'</div>'}
 .vtab{position:fixed;left:0;right:0;bottom:0;z-index:30;box-sizing:border-box;display:flex;height:calc(var(--vth) + env(safe-area-inset-bottom,0px));padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:var(--card);border-top:1px solid var(--line)}
 .vtab button{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;margin:0;padding:0 6px;border:0;border-radius:0;background:none;color:var(--sub);font:inherit;font-size:.95rem;font-weight:700;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .vtab svg{width:20px;height:20px;flex:none}
-.vtab small{font-size:.8rem;font-weight:600}
 .vtab button[aria-current="page"]{color:var(--acc)}
 .vtab button[aria-current="page"]::after{content:"";position:absolute;top:-1px;left:50%;width:52px;height:3px;margin-left:-26px;background:var(--acc)}
 body{padding-bottom:calc(var(--vth) + env(safe-area-inset-bottom,0px))}
@@ -4523,20 +4522,19 @@ document.querySelectorAll(SEL).forEach(add);
 document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.open&&d.matches&&d.matches(SEL))add(d)},true)})();
 </script>
 
-<script>window.VT_APP={q:function(){return CUR},k:'kk',n:'選定書',u:'貫通',c:function(){return rows.length},d:function(){if(!document.getElementById('stale').hidden)runCalc();else renderPreview()}}</script>
+<script>window.VT_APP={q:function(){return CUR},k:'kk',n:'選定書',d:function(){if(!document.getElementById('stale').hidden)runCalc();else renderPreview()}}</script>
 <script id="ds-vt">
-/* 画面の下の切り替え「入力・結果 ｜ 計算書(選定書)」。電圧降下・配管選定・区画貫通選定で中身は同じ。違うのは前の1行 VT_APP(名前・1つの呼び方・数え方・描き直し)だけ。
-   計算書には、全部の幹線・配管・貫通が1つにまとまって入る(数をタブに出す)。開くときに入力が変わっていれば、先に計算し直す。
+/* 画面の下の切り替え「入力・結果 ｜ 計算書(選定書)」。電圧降下・配管選定・区画貫通選定で中身は同じ。違うのは前の1行 VT_APP(現場の見分け・名前・描き直し)だけ。
+   計算書には、全部の幹線・配管・貫通が1つにまとまって入る(数はタブに出さない。持ち主「横の回路数は要らない」)。開くときに入力が変わっていれば、先に計算し直す。
    計算書を出していない間は作らない(VT_HID。前の script)。新しい版への入れかえなどで読み直したときは、同じ画面に戻す。 */
 (function(){"use strict";
 var C=window.VT_APP,MQ=window.matchMedia("(max-width:1099px)"),B=document.body,SS=null,Y=0,YK="",OC=document.querySelectorAll("details.outc");if(!C)return;
 try{SS=window.sessionStorage}catch(e){}
 function cur(){return B.getAttribute("data-vt")==="out"?"out":"in"}
 var N=document.createElement("nav");N.className="vtab";N.setAttribute("aria-label","画面の切り替え");N.setAttribute("data-nph","");
-N.innerHTML='<button type="button" data-v="in"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h14M3 10h8M3 14.5h5M12.5 13.5l1.8 1.8 3.2-3.6"/></svg><span>入力・結果</span></button><button type="button" data-v="out"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h12v14H4zM4 7h12M4 10.3h12M4 13.6h12M8 7v10"/></svg><span></span><small></small></button>';
+N.innerHTML='<button type="button" data-v="in"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h14M3 10h8M3 14.5h5M12.5 13.5l1.8 1.8 3.2-3.6"/></svg><span>入力・結果</span></button><button type="button" data-v="out"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h12v14H4zM4 7h12M4 10.3h12M4 13.6h12M8 7v10"/></svg><span></span></button>';
 N.querySelectorAll("span")[1].textContent=C.n;B.appendChild(N);
-function draw(){var c=cur();Array.prototype.forEach.call(N.querySelectorAll("button"),function(b){if(b.getAttribute("data-v")===c)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-var n=0;try{n=C.c()}catch(e){}var t=n+C.u,s=N.querySelector("small");if(s.textContent!==t)s.textContent=t}
+function draw(){var c=cur();Array.prototype.forEach.call(N.querySelectorAll("button"),function(b){if(b.getAttribute("data-v")===c)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});}
 function open(){Array.prototype.forEach.call(OC,function(d){if(!d.open)d.open=true})}
 /* 現場(と低圧・高圧)が変わったら、前に覚えた位置へは戻さず一番上から */
 function key(){try{return String(C.q())}catch(e){return ""}}
@@ -4548,9 +4546,6 @@ if(v==="out"){open();if(v!==c||document.querySelector("#pv.stale,#hpv.stale"))C.
 window.scrollTo(0,y)}
 window.VT_GO=go;
 N.addEventListener("click",function(e){var b=e.target.closest("button");if(b)go(b.getAttribute("data-v"))});
-/* 数は、幹線・配管のタブ(.chips)が変わったときに合わせる。低圧・高圧の切り替えでも */
-var MO=new MutationObserver(draw);Array.prototype.forEach.call(document.querySelectorAll(".chips"),function(x){MO.observe(x,{childList:true})});
-var hv=document.getElementById("hvView");if(hv)MO.observe(hv,{attributes:true,attributeFilter:["hidden"]});
 (MQ.addEventListener?MQ.addEventListener.bind(MQ,"change"):MQ.addListener.bind(MQ))(function(){fold();if(MQ.matches&&cur()==="out"){open();C.d()}});
 /* 1列の画面では計算書をたたまない(見出しに Tab で当てない・押しても閉じない)。広い画面では覚えどおりの開閉(fold-…)に戻す */
 function fold(){Array.prototype.forEach.call(OC,function(d){var m=d.querySelector("summary");if(MQ.matches){m.setAttribute("tabindex","-1");return}m.removeAttribute("tabindex");try{if(localStorage.getItem("fold-"+d.id)==="0")d.open=false}catch(e){}})}
