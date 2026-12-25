@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>区画貫通選定</title>
-<script>window.APP_V="kukaku-48";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
+<script>window.APP_V="kukaku-49";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
 <meta name="description" content="貫通物(ケーブル・電線管)から区画貫通のスリーブ・開口の太さを出し、処理方法(認定工法)の条件に合うかを判定。区画貫通選定書をPDF・Excel・DXFで出力します。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -4417,18 +4417,17 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
 window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}})();
 
-/* ===== 入っていない必須の欄を赤く(「計算」のあと)。ケーブル(貫通物)が1つも選ばれていない配管と、本数が入っていない行 ===== */
+/* ===== 入っていない必須の欄を赤く(「計算」のあと)。ケーブル(貫通物)が1つも選ばれていない配管と、本数が入っていない行。画面を動かすのは、いま見ているカードに足りない欄があるときだけ。ほかのカードは赤くするだけで動かない(結果に「要確認」と出る。持ち主 2026-12-25「一のページで計算を押すと二ページ目にいくんだけど？」) ===== */
 function needMsg(box,txt){var n=box.nextElementSibling;if(!(n&&n.classList.contains("needm"))){var p=document.createElement("p");p.className="needm";p.textContent=txt;box.parentNode.insertBefore(p,box.nextSibling)}}
-function needCheck(){var first=null;
+function needCheck(){var first=null,cur=cardEls()[CUR_I];
 Array.prototype.forEach.call(document.querySelectorAll("#rows .rc"),function(card){var its=card.querySelectorAll(".it.itc");if(!its.length)return;
 var any=Array.prototype.some.call(its,function(it){var x=it.querySelector(".itx");return x&&!x.classList.contains("emp")});
 var oth=card.querySelector(".it:not(.itc):not(.ith)");
 Array.prototype.forEach.call(its,function(it,k){var x=it.querySelector(".itx"),n=it.querySelector(".itn");
 var nx=!any&&!oth&&k===0&&x&&x.classList.contains("emp"),nn=x&&!x.classList.contains("emp")&&n&&n.classList.contains("emp");
 if(nx)x.classList.add("need");if(nn)n.classList.add("need");
-if(nx||nn){needMsg(it,nx?"ここを選んでください(種類・サイズ・本数)":"本数を入れてください");if(!first)first=it}})});
-if(first){var c=first.closest(".rc");if(c&&typeof goCard==="function"){var cs=Array.prototype.slice.call(document.querySelectorAll("#rows .rc"));var k=cs.indexOf(c);if(k>=0)try{goCard(k,true)}catch(e){}}
-setTimeout(function(){first.scrollIntoView({block:"center",behavior:pkRM()?"auto":"smooth"})},80)}}
+if(nx||nn){needMsg(it,nx?"ここを選んでください(種類・サイズ・本数)":"本数を入れてください");if(!first&&card===cur)first=it}})});
+if(first)setTimeout(function(){first.scrollIntoView({block:"center",behavior:pkRM()?"auto":"smooth"})},80)}
 $("go").addEventListener("click",needCheck);
 
 /* ===== 横にスワイプして最後のカードの先まで行くと、自動で次のカードを追加する(「＋ 追加」を押すのと同じ) ===== */
