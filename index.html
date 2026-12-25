@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>区画貫通選定</title>
-<script>window.APP_V="kukaku-49";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
+<script>window.APP_V="kukaku-50";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
 <meta name="description" content="貫通物(ケーブル・電線管)から区画貫通のスリーブ・開口の太さを出し、処理方法(認定工法)の条件に合うかを判定。区画貫通選定書をPDF・Excel・DXFで出力します。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -194,7 +194,8 @@ td.ng{font-weight:700}
 .rbsm{display:none;margin-top:2px;font-size:.8rem;color:var(--sub);font-variant-numeric:tabular-nums}
 .rbsm .badge{font-size:.7rem;padding:0 6px}
 .rb.rbx .rbsm{display:block}
-.rbbar{display:flex;justify-content:flex-end;gap:14px;margin:-2px 0 8px;font-size:.8rem}
+/* いちばん下をたたんだとき、下の「計算式」のボタンとくっつかないように */
+.rb.rbx:last-child{padding-bottom:8px}
 .rbt{min-width:0;line-height:1.45}
 .rbt b{font-size:.95rem}
 /* 結果のまとまりの見出し: 長い英数字の名前でも画面を横に広げない。狭い画面(379px以下)は断面積計を名前の下の行へ(名前が縦に1文字ずつにならないように) */
@@ -2552,7 +2553,6 @@ var os=rows.map(calcRow);LASTOS=os;kmBarSync();
 var KK=APPM==="k",h="",tsv=[KK?tl(["貫通","貫通位置","区画","耐火","処理方法","貫通物","本数","断面積計(mm2)","占積率の基準(%)","スリーブの管種","サイズ","外径(mm)","内径(mm)","内断面積(mm2)","許容断面積(mm2)","占積率(%)","判定","理由・備考"]):tl(["配管","区間・用途","ケーブル","本数","断面積計(mm2)","占積率の基準(%)","管種","サイズ","管外径(mm)","管内径(mm)","内断面積(mm2)","許容断面積(mm2)","占積率(%)","内径÷外径(1本のとき)","備考"])];
 os.forEach(function(o,i){
 var r=o.r,nm=rowLabel(r,i),cab=o.its.map(function(x){return esc(x.lbl)+' ×'+x.n}).join("<br>"),cabT=o.its.map(function(x){return x.lbl+"×"+x.n}).join(" / ");
-if(i===0&&os.length>1)h+='<div class="rbbar"><button type="button" class="fgall" data-rball="1">全部たたむ</button><button type="button" class="fgall" data-rball="0">全部ひらく</button></div>';
 h+='<section class="rb'+(r.rx?' rbx':'')+'" data-oi="'+i+'"><div class="rbh" title="タップでたたむ・ひらく"><span class="rn">'+(i+1)+'</span><div class="rbt"><b>'+esc(nm)+'</b>'+(r.sec?'<span class="dim"> '+esc(r.sec)+'</span>':'')+'<span class="rbsm">'+rbSum(o,KK)+'</span></div>'+
 (o.total!=null?'<div class="rbs"><span class="dim">断面積計</span> <b>'+(typeof cdMm==="function"?cdMm:f1)(o.total)+'mm²</b><br><span class="dim">'+o.cnt+'本 ・ '+(KK?(!o.km?'目安 '+rtText(o):kFree(o.km)?'上限なし(目安 '+rtText(o)+')':'上限 '+rtText(o)):'基準 '+rtText(o))+'</span></div>':'<div></div>')+'<button type="button" class="rbtg" data-rbtg aria-expanded="'+(!r.rx)+'" aria-label="'+esc(nm)+'をたたむ・ひらく"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button></div>';
 var memo=memoOf(o);
@@ -2764,7 +2764,6 @@ ZV.show([d],w+40,H2,0,$("rt").classList.contains("stale"),rowLabel(o.r,+blk.getA
 $("rt").addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var fz=e.target.closest(".fgp");if(fz){e.preventDefault();figZoom(fz)}});
 $("rt").addEventListener("click",function(e){
 var ft=e.target.closest("[data-fgtg]");if(ft){var fb=ft.closest(".rb"),fo=fb&&LASTOS[+fb.getAttribute("data-oi")];if(fo){var cl=fo.r.fc!==false;fo.r.fc=!cl;ft.closest(".fg").classList.toggle("fgcl",!cl);ft.setAttribute("aria-expanded",String(cl));save()}return}
-var ra=e.target.closest("[data-rball]");if(ra){var x=ra.getAttribute("data-rball")==="1";rows.forEach(function(r){r.rx=x});Array.prototype.forEach.call($("rt").querySelectorAll(".rb"),function(b){b.classList.toggle("rbx",x);var t=b.querySelector("[data-rbtg]");if(t)t.setAttribute("aria-expanded",String(!x))});save();return}
 var hd=e.target.closest(".rbh");if(hd&&(e.target.closest("[data-rbtg]")||!e.target.closest("a,input,select,textarea,button:not([data-rbtg])"))){var blk=hd.closest(".rb"),o=LASTOS[+blk.getAttribute("data-oi")];if(o){o.r.rx=!o.r.rx;blk.classList.toggle("rbx",o.r.rx);var tg=hd.querySelector("[data-rbtg]");if(tg)tg.setAttribute("aria-expanded",String(!o.r.rx));save()}return}
 var dx=e.target.closest("[data-dxf]");if(dx){saveDxf(dx);return}
 var fz=e.target.closest(".fgp");if(fz){figZoom(fz);return}
