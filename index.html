@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>区画貫通選定</title>
-<script>window.APP_V="kukaku-50";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
+<script>window.APP_V="kukaku-51";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
 <meta name="description" content="貫通物(ケーブル・電線管)から区画貫通のスリーブ・開口の太さを出し、処理方法(認定工法)の条件に合うかを判定。区画貫通選定書をPDF・Excel・DXFで出力します。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -3567,7 +3567,7 @@ if(act==="pkall"){var sa=shownPK(r);setShowDef(sa);rows.forEach(function(x){x.sh
 if(act==="dup"){var c=normRow(JSON.parse(JSON.stringify(r)));c.id=nextId++;c.name=(r.name||(r.kk?"貫通":"配管")+(i+1))+"(コピー)";c.cl=false;rows.splice(i+1,0,c);renderRows();mark();save();goCard(i+1);return}
 if(act==="del"){rows.splice(i,1);if(!rows.length)rows.push(defRow());renderRows();mark();save();goCard(Math.min(i,rows.length-1),true);return}});
 $("add").addEventListener("click",function(){rows.push(defRow());renderRows();mark();save();goCard(rows.length-1)});
-$("go").addEventListener("click",function(){if(window.resOpen)resOpen("rcL");runCalc();if(window.matchMedia("(max-width:1099px)").matches)$("rcL").scrollIntoView({block:"start",behavior:"smooth"})});
+$("go").addEventListener("click",function(){if(window.resOpen)resOpen("rcL");runCalc();if(!needCheck()&&window.matchMedia("(max-width:1099px)").matches)$("rcL").scrollIntoView({block:"start",behavior:"smooth"})});
 $("pdf").addEventListener("click",makePdf);
 $("copy").addEventListener("click",function(){
 if(!$("stale").hidden)runCalc(); /* 入力を変えて「計算」を押す前なら、先に計算し直す(PDF・Excel と同じ) */
@@ -4418,6 +4418,11 @@ window.addEventListener("load",function(){navigator.serviceWorker.register("sw.j
 
 /* ===== 入っていない必須の欄を赤く(「計算」のあと)。ケーブル(貫通物)が1つも選ばれていない配管と、本数が入っていない行。画面を動かすのは、いま見ているカードに足りない欄があるときだけ。ほかのカードは赤くするだけで動かない(結果に「要確認」と出る。持ち主 2026-12-25「一のページで計算を押すと二ページ目にいくんだけど？」) ===== */
 function needMsg(box,txt){var n=box.nextElementSibling;if(!(n&&n.classList.contains("needm"))){var p=document.createElement("p");p.className="needm";p.textContent=txt;box.parentNode.insertBefore(p,box.nextSibling)}}
+/* 足りない欄が見えていれば画面は動かさない。上のタブのバー・下の「計算」やタブに隠れているときだけ、見える所まで動かす */
+function needShow(el,go){var r=el.getBoundingClientRect(),n=el.querySelector(".needm")||el.nextElementSibling,m=n&&n.classList.contains("needm")?n.getBoundingClientRect().bottom:r.bottom,t=window.RN?RN.h():0,b=window.innerHeight;
+[$(go),document.querySelector(".vtab")].forEach(function(x){if(!x||!x.getClientRects().length)return;var q=x.getBoundingClientRect();if(q.top>r.top)b=Math.min(b,q.top)});
+if(r.top<t+4||Math.max(r.bottom,m)>b)el.scrollIntoView({block:"center",behavior:pkRM()?"auto":"smooth"})}
+/* 見ているカードに足りない欄があれば true(「計算」は結果へ動かない) */
 function needCheck(){var first=null,cur=cardEls()[CUR_I];
 Array.prototype.forEach.call(document.querySelectorAll("#rows .rc"),function(card){var its=card.querySelectorAll(".it.itc");if(!its.length)return;
 var any=Array.prototype.some.call(its,function(it){var x=it.querySelector(".itx");return x&&!x.classList.contains("emp")});
@@ -4426,8 +4431,7 @@ Array.prototype.forEach.call(its,function(it,k){var x=it.querySelector(".itx"),n
 var nx=!any&&!oth&&k===0&&x&&x.classList.contains("emp"),nn=x&&!x.classList.contains("emp")&&n&&n.classList.contains("emp");
 if(nx)x.classList.add("need");if(nn)n.classList.add("need");
 if(nx||nn){needMsg(it,nx?"ここを選んでください(種類・サイズ・本数)":"本数を入れてください");if(!first&&card===cur)first=it}})});
-if(first)setTimeout(function(){first.scrollIntoView({block:"center",behavior:pkRM()?"auto":"smooth"})},80)}
-$("go").addEventListener("click",needCheck);
+if(first)needShow(first,"go");return !!first}
 
 /* ===== 横にスワイプして最後のカードの先まで行くと、自動で次のカードを追加する(「＋ 追加」を押すのと同じ) ===== */
 function swipeAdd(listId,btnId,label){var L=$(listId),B=$(btnId);if(!L||!B||!window.IntersectionObserver)return;
