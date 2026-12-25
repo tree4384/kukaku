@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>区画貫通選定</title>
-<script>window.APP_V="kukaku-51";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
+<script>window.APP_V="kukaku-52";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
 <meta name="description" content="貫通物(ケーブル・電線管)から区画貫通のスリーブ・開口の太さを出し、処理方法(認定工法)の条件に合うかを判定。区画貫通選定書をPDF・Excel・DXFで出力します。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -1510,6 +1510,25 @@ details.outc>summary .aich,details.outc>.secx{display:none}
 .pvbtns .btn{flex-direction:row;gap:6px;min-height:2.9rem;font-size:.95rem}
 /* 拡大表示の案内とページ番号が、せまい画面で切れないように */
 @media (max-width:374px){.zvb{gap:4px}.zvb button{min-width:2.5rem;padding:0 7px}.zvb .zvx{margin-left:0;padding:0 8px}.zvt{font-size:.76rem}.zvh{font-size:.68rem;padding-inline:12px}}
+#copy.cpok{--bi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5.5 5.5L20 6.5'/%3E%3C/svg%3E")}
+</style>
+<style id="ds-one-css">
+/* 計算結果は、いま見ているページ(幹線・配管・貫通)の分だけ(持ち主「計算結果はそのページの幹線だけでええやろ」2026-12-26)。電圧降下・配管選定・区画貫通選定で中身は同じ(ds-one と組)。
+   1列の画面(1099px以下)だけ。全部まとめて見るのは計算書(選定書)の側。広い画面は今までどおり全部。上のまとめ(.rsum)は、すぐ下の中身と同じことなので出さない。
+   .rs1=まだ計算していないページの文、見出しの .oC=このページの状態・.oA=全部の状態 */
+.rs1,.oC{display:none}
+#rcL .rst>.oA,#rcL .rst>.oC,#rcH .rst>.oA,#rcH .rst>.oC{white-space:inherit;overflow:visible}
+@media (max-width:1099px){
+.o1>.rsum,.o1 .rcc:not(.cur1),.o1>.rb:not(.cur1),.o1 .rtw tbody>tr:not(.cur1),.o1n>.rtw,.o1n>.rdet,.rst .oA,details.o1s .stale-msg{display:none!important}
+.o1n>.rs1{display:block}details:not([open])>summary .rst .oC{display:inline} /* 状態は、たたんだときだけ見出しに出す(開いていれば、すぐ下にある) */
+.o1n.stale{opacity:1!important}
+/* 1つ分は短いので、「計算」のあと見出しが上のバーのすぐ下まで来るように、下に余白を足す(57px=上のバー、68px=いちばん下の「要望・改善依頼」) */
+details.o1c[open]{box-sizing:border-box;min-height:calc(100vh - 125px - var(--vth) - env(safe-area-inset-bottom,0px));min-height:calc(100svh - 125px - var(--vth) - env(safe-area-inset-bottom,0px))}
+.o1n>.rs1{padding:6px 0 10px;color:var(--sub);font-weight:600}
+/* ほかのページに NG・要確認があるときは、上のタブの番号を赤くする */
+.chip.bad1 .cn,.chip.bad1[aria-current="true"] .cn{background:var(--ng);color:var(--on-st)}
+.chip.bad1[aria-current="true"] .cn{box-shadow:0 0 0 2px var(--on-acc)}
+}
 </style>
 <style id="ds-rn-css">
 /* 幹線・配管のタブのバー(.rnav。「幹線1」「＋ 追加」)を、スクロールしても画面の上に残す(持ち主「スクロールしても上の幹線1とぷらす追加の位置は画面から動かないようにできない？」「画面の上にいるような表示にしたいのよ」2026-12-25)。
@@ -1530,6 +1549,31 @@ html:has(body[data-vt="out"]){scroll-padding-top:env(safe-area-inset-top,0px)}
 /* 選択画面・拡大表示を開いている間も、バーが動かないように(body を hidden にすると sticky が外れる) */
 html.cpkon body,html.zvon body{overflow:clip}
 }
+</style>
+<style id="ds-ws-css">
+/* 標準のプルダウンを、ほかの選択画面と同じ「指で回すホイール」で開く(指で使う画面だけ。電圧降下・配管選定・区画貫通選定・施工写真台帳で同じ中身。2026-12-26) */
+@supports selector(:has(*)){@media (pointer:coarse){html.wsk select:not(:disabled){pointer-events:none}html.wsk :has(>select:not(:disabled)){cursor:pointer}}}
+dialog.wsd{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:12px;border:0;background:none;overflow:hidden;touch-action:none;color:var(--ink);font-family:var(--font,inherit);--wh:294px}
+dialog.wsd[open]{display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
+dialog.wsd::backdrop{background:rgba(0,0,0,.35)}
+.wsp{box-sizing:border-box;outline:none;width:min(100%,420px);max-height:100%;display:flex;flex-direction:column;background:var(--card);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:wsin .16s ease}
+@keyframes wsin{from{transform:scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wsp{animation:none}}
+.wsh{display:grid;grid-template-columns:2.75rem minmax(0,1fr) 2.75rem;align-items:center;padding:8px 6px 4px}
+.wsh b{grid-column:2;text-align:center;font-size:1rem;line-height:1.25}
+.wsh button{width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;background:none;color:var(--sub);cursor:pointer;padding:0}
+.wsh svg{width:20px;height:20px}
+.wsw{position:relative;flex:none;min-width:0;height:var(--wh);margin:6px 12px 0}
+.wsm{position:absolute;left:0;right:0;top:calc(var(--wh)/2 - 21px);height:42px;border-radius:5px;background:var(--fill);pointer-events:none}
+.wsl{position:relative;box-sizing:border-box;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--wh)/2 - 21px) 0;scrollbar-width:none;outline:none;touch-action:pan-y}
+.wsl::-webkit-scrollbar{display:none}
+.wsw:has(.wsl:focus-visible) .wsm{box-shadow:inset 0 0 0 2px var(--acc)}
+.wsi{box-sizing:border-box;height:42px;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:1.05rem;line-height:1.2;color:var(--sub);white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
+.wsi span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.wsi.on{font-size:1.16rem;font-weight:800;color:var(--acc)}
+.wsi.s1{font-size:.92rem}.wsi.s2{font-size:.8rem;line-height:1.25}.wsi.s2 span{white-space:normal;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.wsf{padding:10px 14px 14px}.wsf .btn{width:100%;min-height:3rem;font-size:1rem}
+@media (max-height:480px){dialog.wsd{padding:8px;--wh:max(126px,min(210px,100dvh - 150px))}.wsh{padding-block:2px 0}.wsw{margin-top:0}.wsf{padding-block:8px}}
 </style>
 <style id="ds-yb-css">
 /* 開発者への要望(5つのアプリで同じ中身。ds-yb と組) */
@@ -1834,6 +1878,59 @@ html.cpkon body,html.zvon body{overflow:clip}
 /* 計算書を出していない画面か(計算書の描き直しの中で見る。起動時の描き直しより前に要るので、ds-vt でなくここで作る) */
 window.VT_HID=function(){return window.matchMedia("(max-width:1099px)").matches&&document.body.getAttribute("data-vt")!=="out"};
 window.VT_RET=(function(){try{var s=window.sessionStorage;return ["vd-ret","cs-ret","kk-ret"].some(function(k){return s.getItem(k)&&Date.now()-(+s.getItem(k+"-t")||0)<1800e3})&&s.getItem("vt")||""}catch(e){return ""}})();</script>
+<script id="ds-ws">
+/* 標準のプルダウン(select)を、ほかの選択画面と同じ「指で回すホイール」で開く(4つのアプリで同じ中身。2026-12-26)。
+   指で使う画面だけ(マウスでは標準のまま)。select 自体は残し、「決定」で値を入れて input・change を出すので、アプリの処理は今までどおり動く。
+   画面を足すときは、ふつうの select を置くだけでよい。題は aria-label か欄の名前から取る */
+(function(){
+var H=42,D=null,L=null,S=null,O=[],cur=-1,t=0,raf=0,tch=false;
+if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)return;
+function rm(){return matchMedia("(prefers-reduced-motion: reduce)").matches}
+function cl(s){return String(s||"").replace(/[\u200b\u2060]/g,"").replace(/\u00a0/g," ").replace(/\s+/g," ").trim()}
+function name(s){var a=s.getAttribute("aria-label"),l=s.labels&&s.labels[0]||s.parentElement&&s.parentElement.querySelector("label");
+if(a)return cl(a).replace(/[(（]今は.*$/,"");if(!l)return "選択";
+l=l.cloneNode(true);Array.prototype.forEach.call(l.querySelectorAll("select,input,button"),function(x){x.remove()});return cl(l.textContent)||"選択"}
+/* 押した場所にあるプルダウン(指の画面では select が押せない作りなので、うしろの入れ物が押される) */
+function hit(e){var x=e.target,r=null,l;if(!x||!x.closest||x.closest(".wsd"))return null;
+if(x.tagName==="SELECT")r=x;
+else{l=x.closest("label");Array.prototype.some.call((l&&l.parentElement||x).querySelectorAll("select"),function(s){var b=s.getBoundingClientRect();
+if(b.width&&e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom){r=s;return true}return false});
+if(!r&&l&&l.control&&l.control.tagName==="SELECT")r=l.control}
+return r&&!r.disabled&&!r.multiple&&getComputedStyle(r).pointerEvents==="none"?r:null}
+function make(){D=document.createElement("dialog");D.className="wsd";
+D.innerHTML='<div class="wsp" tabindex="-1"><div class="wsh"><b id="wsT"></b><button type="button" class="wsx" aria-label="閉じる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div><div class="wsw"><div class="wsm"></div><div class="wsl" tabindex="0" role="listbox"></div></div><div class="wsf"><button type="button" class="btn pri">決定</button></div></div>';
+D.setAttribute("aria-labelledby","wsT");document.body.appendChild(D);L=D.querySelector(".wsl");
+D.addEventListener("click",function(e){var i=e.target.closest(".wsi"),n;if(e.target===D||e.target.closest(".wsx")){D.close();return}
+if(e.target.closest(".wsf .btn")){done();return}if(!i)return;
+n=Array.prototype.indexOf.call(L.children,i);if(n===at()&&Math.abs(L.scrollTop-n*H)<2)done();else go(n)});
+D.addEventListener("close",function(){clearTimeout(t);S=null});
+function later(ms){clearTimeout(t);t=setTimeout(function(){if(!tch&&S&&Math.abs(L.scrollTop-at()*H)>1)go(at())},ms)}
+L.addEventListener("scroll",function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;look()});later(150)},{passive:true});
+L.addEventListener("scrollend",function(){later(0)});
+L.addEventListener("touchstart",function(){tch=true;clearTimeout(t)},{passive:true});
+["touchend","touchcancel"].forEach(function(n){L.addEventListener(n,function(){tch=false;later(150)},{passive:true})});
+L.addEventListener("keydown",function(e){if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();go(at()+(e.key==="ArrowDown"?1:-1))}else if(e.key==="Enter"){e.preventDefault();done()}})}
+function at(){return Math.max(0,Math.min(O.length-1,Math.round(L.scrollTop/H)))}
+function go(i){i=Math.max(0,Math.min(O.length-1,i));L.scrollTo({top:i*H,behavior:rm()?"auto":"smooth"})}
+function look(){var c=at(),a=L.children;if(c===cur)return;if(a[cur]){a[cur].classList.remove("on");a[cur].setAttribute("aria-selected","false")}
+if(a[c]){a[c].classList.add("on");a[c].setAttribute("aria-selected","true")}cur=c}
+function done(){var s=S,o=O[at()];D.close();if(!s||!o||!s.isConnected||o.index===s.selectedIndex)return;s.selectedIndex=o.index;
+s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))}
+function open(s){if(!D)make();if(D.open)return;S=s;O=Array.prototype.filter.call(s.options,function(o){return !o.disabled&&!o.hidden});if(!O.length)return;
+D.querySelector("#wsT").textContent=name(s);L.setAttribute("aria-label",name(s));L.textContent="";cur=-1;
+O.forEach(function(o){var d=document.createElement("div"),n=document.createElement("span");d.className="wsi";d.setAttribute("role","option");d.setAttribute("aria-selected","false");n.textContent=cl(o.textContent);d.appendChild(n);L.appendChild(d)});
+D.showModal();
+/* 長い名前は字を小さく、それでも入らなければ2行 */
+Array.prototype.forEach.call(L.children,function(d){d.classList.add("on");var n=d.firstChild;if(n.scrollWidth>n.clientWidth+1){d.classList.add("s1");if(n.scrollWidth>n.clientWidth+1)d.classList.replace("s1","s2")}d.classList.remove("on")});
+L.scrollTop=Math.max(0,O.indexOf(s.options[s.selectedIndex]))*H;look();L.closest(".wsp").focus({preventScroll:true})}
+document.addEventListener("click",function(e){var s=hit(e),a,x;if(!s)return;e.preventDefault();
+/* 文字を入れている途中なら、先に確定する(閉じたあとにキーボードが出ないように)。描き直されたら、同じ場所のものを探し直す */
+a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();
+if(!s.isConnected){x=document.elementFromPoint(e.clientX,e.clientY);s=x&&hit({target:x,clientX:e.clientX,clientY:e.clientY})}
+if(s)open(s)},true);
+document.documentElement.classList.add("wsk");
+})();
+</script>
 <script id="ds-ph">
 /* 文は区切りのいい所(文節)だけで折り返す(持ち主の希望 2026-12-25「変なとこで改行はやめて」。6つのアプリで中身は同じ)。
    画面に出た文に、目に見えない区切り(折ってよい所=U+200B、折らない所=U+2060)を入れ、word-break:keep-all で区切りの所だけで折る。
@@ -2601,10 +2698,10 @@ if(KK&&r.mt==="AUTO")h=h.slice(0,h0)+(o.kok?'<p class="note rbn kauto">一覧で
 if(memo)h+='<p class="note rbn">'+esc(memo)+'</p>';
 if(!KK||r.mt!=="AUTO")h+='<div class="fg'+(r.fc!==false?' fgcl':'')+'">'+figInner(o)+'</div>'}
 h+='</section>'});
-var kbs={};Array.prototype.forEach.call($("rt").querySelectorAll(".kcbox[data-kb]"),function(b){kbs[b.getAttribute("data-kb")]=b.scrollTop});
-$("rt").innerHTML=h?cdSumHTML(os,KK)+h:'<p class="note">'+(KK?'貫通':'配管')+'がありません</p>';LASTTSV=tsv.join("\n");kbRestore(kbs);
+kbKeep();
+$("rt").innerHTML=h?cdSumHTML(os,KK)+h:'<p class="note">'+(KK?'貫通':'配管')+'がありません</p>';LASTTSV=tsv.join("\n");
 $("rt").classList.remove("stale");$("pv").classList.remove("stale");$("stale").hidden=true;
-renderPreview();if(window.resSum)resSum("rstL",LASTOS,KK?"貫通":"配管",KK)}
+renderPreview();if(window.ONE)ONE("rt");else{if(window.resSum)resSum("rstL",LASTOS,KK?"貫通":"配管",KK);kbRestore(KBS)}}
 function mark(){$("rt").classList.add("stale");$("pv").classList.add("stale");$("stale").hidden=false;kmBarSync();if(window.resStale)resStale("rstL")}
 
 /* ===================== 断面図 =====================
@@ -3296,7 +3393,7 @@ function setActive(i){i=Math.max(0,i);CUR_I=i;var c=$("chips"),ch=c.querySelecto
 for(var k=0;k<ch.length;k++){var on=k===i;ch[k].setAttribute("aria-current",on?"true":"false");
 if(on&&chg&&c.scrollWidth>c.clientWidth){var t=ch[k].offsetLeft-(c.clientWidth-ch[k].offsetWidth)/2;t=Math.max(0,Math.min(c.scrollWidth-c.clientWidth,t));if(Math.abs(t-c.scrollLeft)>1){if(c.scrollTo)c.scrollTo({left:t,behavior:rmotion()?"auto":"smooth"});else c.scrollLeft=t}}}
 if(chg)curiSave();
-$("rcount").textContent=(i+1)+" / "+rows.length;$("rPrev").disabled=i<=0;$("rNext").disabled=i>=rows.length-1;fitRows()}
+$("rcount").textContent=(i+1)+" / "+rows.length;$("rPrev").disabled=i<=0;$("rNext").disabled=i>=rows.length-1;fitRows();if(window.ONE)ONE()}
 /* 横に並んだカードの高さを、いま見ているカードに合わせる(短いカードの下に大きな空きができないように) */
 var fitRO=window.ResizeObserver?new ResizeObserver(function(){fitRows()}):null,fitEl=null;
 function fitRows(){var box=$("rows"),c=cardEls()[CUR_I];if(!c){box.style.height="";return}
@@ -3573,7 +3670,7 @@ $("copy").addEventListener("click",function(){
 if(!$("stale").hidden)runCalc(); /* 入力を変えて「計算」を押す前なら、先に計算し直す(PDF・Excel と同じ) */
 var t=LASTTSV;
 function fb(){var ta=$("tsv");ta.hidden=false;ta.value=t;ta.focus();ta.select();$("cmsg").textContent="自動でコピーできませんでした。選択された文字をコピーしてください。"}
-try{navigator.clipboard.writeText(t).then(function(){$("tsv").hidden=true;$("cmsg").textContent="コピーしました。Excelやスプレッドシートに貼り付けられます。"},fb)}catch(e){fb()}});
+try{navigator.clipboard.writeText(t).then(function(){$("tsv").hidden=true;$("cmsg").textContent="";var b=$("copy");b.classList.add("cpok");b.textContent=(LASTOS.length>1?LASTOS.length+(APPM==="k"?"貫通":"配管"):"")+"コピー済み";clearTimeout(b.cpt);b.cpt=setTimeout(function(){b.classList.remove("cpok");b.textContent="表をコピー"},2500)},fb)}catch(e){fb()}});
 
 /* ===== 電線管選定・区画貫通選定の切り替え ===== */
 var MODE_TXT={c:{u:"配管",ph:"電線管選定書"},
@@ -3593,7 +3690,10 @@ $("mtab").addEventListener("click",function(e){var b=e.target.closest("[data-m]"
 function kbFade(b){var w=b&&b.parentNode;if(w&&w.classList)w.classList.toggle("kmore",b.scrollHeight-b.scrollTop-b.clientHeight>2)}
 function kbHead(b){var th=b.querySelector("thead");return th?th.getBoundingClientRect().height:0}
 /* 描き直したあと、枠のスクロール位置を戻す(初めての枠は、選んでいる工法の行が見出しのすぐ下に来るように) */
-function kbRestore(kbs){Array.prototype.forEach.call($("rt").querySelectorAll(".kcbox[data-kb]"),function(b){var k=b.getAttribute("data-kb");
+/* 枠の中の位置は、見えている枠だけ覚える・戻す(かくれている枠は 0 になるため) */
+var KBS={};
+function kbKeep(){Array.prototype.forEach.call($("rt").querySelectorAll(".kcbox[data-kb]"),function(b){if(b.getClientRects().length)KBS[b.getAttribute("data-kb")]=b.scrollTop})}
+function kbRestore(kbs){Array.prototype.forEach.call($("rt").querySelectorAll(".kcbox[data-kb]"),function(b){var k=b.getAttribute("data-kb");if(!b.getClientRects().length)return;
 if(kbs&&kbs[k]!=null)b.scrollTop=kbs[k];else{var s=b.querySelector("tr.kcsel"),d=s?s.getBoundingClientRect().top-b.getBoundingClientRect().top-kbHead(b):0;if(Math.abs(d)>2)b.scrollTop+=d}kbFade(b)})}
 /* 枠の中で開いた条件・サイズ一覧が、枠の下に切れていたら見えるところまで送る(押した行は見出しの下より上に行かない) */
 function kbReveal(tr,x){var b=tr&&tr.closest(".kcbox");if(!b||!x||x.hidden){if(b)kbFade(b);return}var bb=b.getBoundingClientRect(),d=x.getBoundingClientRect().bottom-bb.bottom;
@@ -3601,24 +3701,28 @@ if(d>0)b.scrollTop+=Math.min(d,tr.getBoundingClientRect().top-bb.top-kbHead(b));
 $("rt").addEventListener("scroll",function(e){var b=e.target;if(b&&b.classList&&b.classList.contains("kcbox"))kbFade(b)},true);
 window.addEventListener("resize",function(){Array.prototype.forEach.call($("rt").querySelectorAll(".kcbox"),kbFade)});
 $("rt").addEventListener("toggle",function(e){var d=e.target;if(d&&d.tagName==="DETAILS"&&d.open)Array.prototype.forEach.call(d.querySelectorAll(".kcbox"),kbFade)},true);
-function kcToggle(tr){var x=tr.nextElementSibling;if(!x||!x.classList.contains("kcx"))return;var on=x.hidden;x.hidden=!on;tr.setAttribute("aria-expanded",on?"true":"false");var t=tr.querySelector(".kcmore");if(t)t.textContent=on?"条件を閉じる":"条件を見る";kbReveal(tr,on?x:null)}
+/* 位置を合わせる f を、いますぐと、文節で折る部品(ds-ph。描き直しのすぐあとに働いて行の高さが変わる)のあとの2回行う */
+function keepAt(f){f();Promise.resolve().then(f)}
+/* 開け閉めする行 tr を、押した位置に残す(字や列の幅が変わると、上の行の折れ方も変わるため) */
+function kcKeep(tr,go){var b=tr.closest(".kcbox"),y=tr.getBoundingClientRect().top,x=go();keepAt(function(){if(!tr.isConnected)return;if(b)b.scrollTop+=tr.getBoundingClientRect().top-y;kbReveal(tr,x)})}
+function kcToggle(tr){var x=tr.nextElementSibling;if(!x||!x.classList.contains("kcx"))return;kcKeep(tr,function(){var on=x.hidden;x.hidden=!on;tr.setAttribute("aria-expanded",on?"true":"false");var t=tr.querySelector(".kcmore");if(t)t.textContent=on?"条件を閉じる":"条件を見る";return on?x:null})}
 $("rt").addEventListener("click",function(e){var t=e.target.closest("tr.kcr");if(t&&!e.target.closest("a,button"))kcToggle(t)});
 /* スリーブのサイズを選んだら、その貫通に覚えて計算し直す(最小を選んだら覚えない) */
 $("rt").addEventListener("change",function(e){var sel=e.target.closest&&e.target.closest("select[data-ksz]");if(!sel)return;var blk=sel.closest(".rb");if(!blk)return;var o=LASTOS[+blk.getAttribute("data-oi")];if(!o)return;
 var r=o.r,K=sel.getAttribute("data-ksz"),q=(o.pipes||[]).filter(function(x){return x.K===K})[0],mn=q&&(q.minp||q.p);r.ksz=r.ksz||{};var fx=kFix(r);if(fx&&fx.K===K){r.ko=K+":"+sel.value;rerenderCard(r)}else if(mn&&sel.value===mn[0])delete r.ksz[K];else r.ksz[K]=sel.value;r.k=K;
-save();var y=blk.getBoundingClientRect().top;runCalc();var nb=$("rt").querySelector('.rb[data-oi="'+blk.getAttribute("data-oi")+'"]');if(nb)window.scrollBy(0,nb.getBoundingClientRect().top-y)});
+save();var y=blk.getBoundingClientRect().top;runCalc();var nb=$("rt").querySelector('.rb[data-oi="'+blk.getAttribute("data-oi")+'"]');if(nb)keepAt(function(){if(nb.isConnected)window.scrollBy(0,nb.getBoundingClientRect().top-y)})});
 /* 配管サイズ一覧を開く・閉じる(開くときに作る) */
 $("rt").addEventListener("click",function(e){var b=e.target.closest("[data-kcsz]");if(!b)return;var tr=b.closest("tr.kcr"),x=tr&&tr.nextElementSibling,z=x&&x.nextElementSibling;if(!z||!z.classList.contains("kcz"))return;
 var on=z.hidden;if(on&&!z.firstElementChild.innerHTML){var blk=b.closest(".rb"),o=blk&&LASTOS[+blk.getAttribute("data-oi")],k=b.getAttribute("data-kcsz"),c=o&&(o.cands||[]).filter(function(y){return y.m.k===k})[0];if(!c)return;z.firstElementChild.innerHTML=kSizeListHTML(o,c)}
-z.hidden=!on;b.setAttribute("aria-expanded",on?"true":"false");b.innerHTML=on?"一覧を<wbr>閉じる":"スリーブ<wbr>一覧";kbReveal(tr,on?z:null)});
+kcKeep(tr,function(){z.hidden=!on;b.setAttribute("aria-expanded",on?"true":"false");b.innerHTML=on?"一覧を<wbr>閉じる":"スリーブ<wbr>一覧";return on?z:null})});
 $("rt").addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var t=e.target.closest&&e.target.closest("tr.kcr");if(t&&t===e.target){e.preventDefault();kcToggle(t)}});
 $("rt").addEventListener("click",function(e){var b=e.target.closest("[data-kmset]");if(!b)return;var blk=b.closest(".rb");if(!blk)return;var o=LASTOS[+blk.getAttribute("data-oi")];if(!o)return;
 /* 選んだ工法の行が、押した位置のまま動かないようにスクロールを合わせる(一覧の行でないときは貫通の見出しで合わせる) */
 var k=b.getAttribute("data-kmset"),oi=blk.getAttribute("data-oi"),tr=b.closest("tr.kcr"),bx=tr&&tr.closest(".kcbox"),kb=bx&&bx.getAttribute("data-kb"),an=bx||blk,y=an.getBoundingClientRect().top,ry=tr&&bx?tr.getBoundingClientRect().top-y:0;
 o.r.mt=k;rerenderCard(o.r);save();runCalc();
 var nb=$("rt").querySelector('.rb[data-oi="'+oi+'"]');if(!nb)return;var nbx=kb?nb.querySelector('.kcbox[data-kb="'+kb+'"]'):null;
-window.scrollBy(0,(nbx||nb).getBoundingClientRect().top-y);
-if(nbx){var nt=nbx.querySelector("tr.kcsel");if(nt)nbx.scrollTop+=nt.getBoundingClientRect().top-nbx.getBoundingClientRect().top-ry;kbFade(nbx)}});
+keepAt(function(){if(!nb.isConnected)return;window.scrollBy(0,(nbx||nb).getBoundingClientRect().top-y);
+if(nbx){var nt=nbx.querySelector("tr.kcsel");if(nt)nbx.scrollTop+=nt.getBoundingClientRect().top-nbx.getBoundingClientRect().top-ry;kbFade(nbx)}})});
 /* 認定工法の登録(現場ごとに PJ.km に保存) */
 function kmItemHTML(m,i){function f(k,l,ph,num){return '<div class="f"><label>'+l+'</label><input data-km="'+i+'" data-kf="'+k+'" value="'+esc(m[k])+'"'+(num?' type="text" inputmode="decimal"':'')+' placeholder="'+esc(ph||"")+'" autocomplete="off"></div>'}
 function sl(k,l,L){return '<div class="f"><label>'+l+'</label><select data-km="'+i+'" data-kf="'+k+'">'+L.map(function(x){return opt(x[0],x[1],m[k])}).join("")+'</select></div>'}
@@ -4577,6 +4681,29 @@ Array.prototype.forEach.call(OC,function(d){d.querySelector("summary").addEventL
 /* 読み直したあとに同じ画面へ(アプリの「元の位置に戻す」印があるときだけ) */
 if(window.VT_RET===C.k+"|out"){B.setAttribute("data-vt","out");open();C.d()}
 draw()})();
+</script>
+<script>window.ONE_APP=[{rt:"rt",rst:"rstL",nav:"chips",os:function(){return LASTOS},rows:function(){return rows},cur:function(){return CUR_I},st:function(a){resSum("rstL",a,APPM==="k"?"貫通":"配管",APPM==="k")},
+bad:function(o){return o.err||o.part||(o.r.kk?!o.kok:cdState(o)!=="ok")},w:function(){return APPM==="k"?"貫通":"配管"},hide:kbKeep,show:function(){kbRestore(KBS)}}]</script>
+<script id="ds-one">
+/* 計算結果を、いま見ているページの分だけにする(3つの計算アプリで同じ中身。2026-12-26)。
+   結果は今までどおり全部作っておき(表をコピー・計算書・断面図はそのまま)、見せる分だけに印(.cur1)を付ける。
+   アプリごとに決めるもの: ONE_APP=[{rt 結果の入れ物・rst 見出しの状態・nav タブ・os 結果・rows 入力・cur 今の番号・st 状態を書く・bad 問題あり・w 呼び方・show 見せた直後}] */
+(function(){
+var $=function(i){return document.getElementById(i)};
+function draw(b,all){if(typeof all==="string"&&all!==b.rt)return;var rt=$(b.rt),os=b.os(),L=b.rows(),r=L[b.cur()],k=-1,t,C,s,x,old;if(!rt)return;
+os.forEach(function(o,i){if(o.r===r)k=i});if(!all&&b.k===k&&b.r===r)return;if(b.hide)b.hide(rt);b.k=k;b.r=r;
+C=rt.querySelector(":scope>.rs1");if(C)C.remove();
+rt.classList.add("o1");rt.classList.toggle("o1n",k<0);var d=rt.closest("details");if(d){d.classList.toggle("o1s",k<0);d.classList.toggle("o1c",k>=0)}
+if(k<0){C=document.createElement("div");C.className="rs1";C.textContent="この"+b.w()+"は、まだ計算していません。";rt.insertBefore(C,rt.firstChild)}
+Array.prototype.forEach.call(rt.querySelectorAll(".rcc,:scope>.rb"),function(e){e.classList.toggle("cur1",+(e.getAttribute("data-i")||e.getAttribute("data-oi"))===k)});
+Array.prototype.forEach.call(rt.querySelectorAll(".rtw tbody>tr"),function(e,i){e.classList.toggle("cur1",i===k)});
+s=$(b.rst);if(s){old=s.classList.contains("stale");b.st(os);x=s.innerHTML;t="";if(k>=0){b.st([os[k]]);t=s.innerHTML.replace(/^[^<]*?(?: ・ |$)/,"").replace(/(?: |&nbsp;)1(?=<\/span>)/g,"")}
+s.innerHTML='<span class="oA">'+x+'</span><span class="oC">'+t+'</span>';s.classList.toggle("stale",!all&&old)}
+Array.prototype.forEach.call($(b.nav).querySelectorAll(".chip"),function(c,i){var o=null,y,n=c.querySelector(".ct");os.forEach(function(z){if(z.r===L[i])o=z});y=L.length>1&&!!o&&!!b.bad(o);
+c.classList.toggle("bad1",y);if(y&&n)c.setAttribute("aria-label",n.textContent+"(結果に問題あり)");else c.removeAttribute("aria-label")});
+if(b.show)b.show(rt)}
+window.ONE=function(all){(window.ONE_APP||[]).forEach(function(b){draw(b,all)})};
+ONE(true)})();
 </script>
 <script id="ds-rn">
 /* 幹線・配管のタブのバーを画面の上に残す(ds-rn-css と組。3つの計算アプリで中身は同じ)。
