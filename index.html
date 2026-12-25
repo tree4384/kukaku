@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>区画貫通選定</title>
-<script>window.APP_V="kukaku-55";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
+<script>window.APP_V="kukaku-56";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
 <meta name="description" content="貫通物(ケーブル・電線管)から区画貫通のスリーブ・開口の太さを出し、処理方法(認定工法)の条件に合うかを判定。区画貫通選定書をPDF・Excel・DXFで出力します。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -1521,10 +1521,11 @@ details.outc>summary .aich,details.outc>.secx{display:none}
 @media (max-width:1099px){
 .o1>.rsum,.o1 .rcc:not(.cur1),.o1>.rb:not(.cur1),.o1 .rtw tbody>tr:not(.cur1),.o1n>.rtw,.o1n>.rdet,.rst .oA,details.o1s .stale-msg{display:none!important}
 .o1n>.rs1{display:block}details:not([open])>summary .rst .oC{display:inline} /* 状態は、たたんだときだけ見出しに出す(開いていれば、すぐ下にある) */
-.o1n.stale{opacity:1!important}
+.o1n.stale,.o1f.stale,details.o1f .rst.stale{opacity:1!important}details.o1f .stale-msg{display:none!important}
 /* 1つ分は短いので、「計算」のあと見出しが上のバーのすぐ下まで来るように、下に余白を足す(57px=上のバー、68px=いちばん下の「要望・改善依頼」) */
 details.o1c[open]{box-sizing:border-box;min-height:calc(100vh - 125px - var(--vth) - env(safe-area-inset-bottom,0px));min-height:calc(100svh - 125px - var(--vth) - env(safe-area-inset-bottom,0px))}
 .o1n>.rs1{padding:6px 0 10px;color:var(--sub);font-weight:600}
+details.o1c[open]:has(.rb.cur1.rbx){min-height:0} /* 自分でたたんだときは、空きを残さない */
 /* ほかのページに NG・要確認があるときは、上のタブの番号を赤くする */
 .chip.bad1 .cn,.chip.bad1[aria-current="true"] .cn{background:var(--ng);color:var(--on-st)}
 .chip.bad1[aria-current="true"] .cn{box-shadow:0 0 0 2px var(--on-acc)}
@@ -2646,8 +2647,12 @@ else{row("方法",m.d);row("根拠",m.law);row("スリーブ",kSlDesc(m))}
 if(c.opts&&c.opts.length)row("この貫通",c.opts.map(function(x){return kSlShort(x.K)+" "+x.p[0]+"(外径"+podT(x.p)+"・占積率"+x.fill.toFixed(1)+"%)"}).join(" / "));else if(c.best)row("この貫通",kBestText(o,c));
 var memo=String(m.memo||"").trim(),btn=(isMK(m)?kmPgLink(m)+(m.url&&m.url!==m.pg?'<a class="pgb sub" href="'+esc(m.url)+'" target="_blank" rel="noopener">出典の資料'+EXT_SVG+'</a>':''):'');
 return (c.why.length?'<ul class="kcwl">'+c.why.map(function(w){return '<li>'+esc(w)+'</li>'}).join("")+'</ul>':'')+'<dl class="kcdl">'+d.join("")+'</dl>'+(memo?'<p class="kcm">'+esc(memo)+'</p>':'')+(isMK(m)&&m.src?'<p class="kcm">出典: '+esc(m.src)+'</p>':'')+(btn?'<div class="kma">'+btn+'</div>':'')}
+/* 計算したときの入力(開け閉め・断面図の段など、見せ方だけのものは除く)。いま見ているページが変わったかを見分ける */
+function inKey(r){return JSON.stringify([r,r.kk?PJ.km||0:0],function(k,v){return k==="id"||k==="cl"||k==="rx"||k==="ft"||k==="fk"||k==="fc"?undefined:v})}
+/* 配管・貫通を消した・コピーしたあと: 番号と名前がずれないように、先に計算し直す(前は「配管1」のページに「2 配管2」の結果が出た)。まだ計算していないページには印(nc)を付ける */
+function reNum(r,c){var h=LASTOS.filter(function(o){return !o.nc}).map(function(o){return o.r});if(c&&h.indexOf(r)>=0)h.push(c);runCalc();LASTOS.forEach(function(o){if(h.indexOf(o.r)<0)o.nc=true});if(window.ONE)ONE(true)}
 function runCalc(){
-var os=rows.map(calcRow);LASTOS=os;kmBarSync();
+var os=rows.map(calcRow);os.forEach(function(o){o.key=inKey(o.r)});LASTOS=os;kmBarSync();
 var KK=APPM==="k",h="",tsv=[KK?tl(["貫通","貫通位置","区画","耐火","処理方法","貫通物","本数","断面積計(mm2)","占積率の基準(%)","スリーブの管種","サイズ","外径(mm)","内径(mm)","内断面積(mm2)","許容断面積(mm2)","占積率(%)","判定","理由・備考"]):tl(["配管","区間・用途","ケーブル","本数","断面積計(mm2)","占積率の基準(%)","管種","サイズ","管外径(mm)","管内径(mm)","内断面積(mm2)","許容断面積(mm2)","占積率(%)","内径÷外径(1本のとき)","備考"])];
 os.forEach(function(o,i){
 var r=o.r,nm=rowLabel(r,i),cab=o.its.map(function(x){return esc(x.lbl)+' ×'+x.n}).join("<br>"),cabT=o.its.map(function(x){return x.lbl+"×"+x.n}).join(" / ");
@@ -3666,8 +3671,8 @@ if(act==="idel"){var k=+b.getAttribute("data-i");r.items.splice(k,1);if(!r.items
 if(act==="pka"){var g=b.getAttribute("data-grp"),on=!pkAllOn(r,g);pkGrp(g,r).forEach(function(K){var x=card.querySelector('[data-pkr="'+K+'"]');if(x)x.checked=on});
 r.show=PK.filter(function(K){var x=card.querySelector('[data-pkr="'+K+'"]');return x&&x.checked});setShowDef(r.show);pkHeadSync(card,r);save();reCalcKeep();return}
 if(act==="pkall"){var sa=shownPK(r);setShowDef(sa);rows.forEach(function(x){x.show=sa.slice()});save();renderRows();goCard(i,true);reCalcKeep();return}
-if(act==="dup"){var c=normRow(JSON.parse(JSON.stringify(r)));c.id=nextId++;c.name=(r.name||(r.kk?"貫通":"配管")+(i+1))+"(コピー)";c.cl=false;rows.splice(i+1,0,c);renderRows();mark();save();goCard(i+1);return}
-if(act==="del"){rows.splice(i,1);if(!rows.length)rows.push(defRow());renderRows();mark();save();goCard(Math.min(i,rows.length-1),true);return}});
+if(act==="dup"){var c=normRow(JSON.parse(JSON.stringify(r)));c.id=nextId++;c.name=(r.name||(r.kk?"貫通":"配管")+(i+1))+"(コピー)";c.cl=false;rows.splice(i+1,0,c);renderRows();reNum(r,c);save();goCard(i+1);return}
+if(act==="del"){rows.splice(i,1);if(!rows.length)rows.push(defRow());renderRows();reNum();save();goCard(Math.min(i,rows.length-1),true);return}});
 $("add").addEventListener("click",function(){rows.push(defRow());renderRows();mark();save();goCard(rows.length-1)});
 $("go").addEventListener("click",function(){if(window.resOpen)resOpen("rcL");runCalc();if(!needCheck()&&window.matchMedia("(max-width:1099px)").matches)RN.to($("rcL"))});
 $("pdf").addEventListener("click",makePdf);
@@ -4310,7 +4315,7 @@ if(K)h+='<p class="'+(q.kok&&!o.part?'fmok':'fmng')+'">判定 '+(!q.kok?'NG':o.p
 el.innerHTML=h0+cond(o,qq)+'<h4>式</h4>'+h;bind();
 function bind(){var s=el.querySelector("select");if(s)s.addEventListener("change",function(){sel[key]=+s.value;ex()})}}
 /* 入力を変えて「計算」を押す前に開いたときは、先に計算し直す(今の入力と古い結果がまざらないように。PDF・DXFと同じ) */
-document.getElementById("fmOpen").addEventListener("click",function(){if(!$("stale").hidden)runCalc();tab(APPM==="k"?1:0);if(d.showModal)d.showModal();else d.setAttribute("open","")});
+document.getElementById("fmOpen").addEventListener("click",function(){if(!$("stale").hidden)runCalc();/* いま見ているページの計算式を出す */LASTOS.forEach(function(o,i){if(o.r===rows[CUR_I])sel[o.r.kk?"k":"c"]=i});tab(APPM==="k"?1:0);if(d.showModal)d.showModal();else d.setAttribute("open","")});
 function close(){if(d.close)d.close();else d.removeAttribute("open")}
 document.getElementById("fmdX").addEventListener("click",close);
 d.addEventListener("click",function(e){if(e.target===d)close()})})();
@@ -4693,25 +4698,28 @@ if(window.VT_RET===C.k+"|out"){B.setAttribute("data-vt","out");open();C.d()}
 draw()})();
 </script>
 <script>window.ONE_APP=[{rt:"rt",rst:"rstL",nav:"chips",os:function(){return LASTOS},rows:function(){return rows},cur:function(){return CUR_I},st:function(a){resSum("rstL",a,APPM==="k"?"貫通":"配管",APPM==="k")},
-bad:function(o){return o.err||o.part||(o.r.kk?!o.kok:cdState(o)!=="ok")},w:function(){return APPM==="k"?"貫通":"配管"},hide:kbKeep,show:function(){kbRestore(KBS)}}]</script>
+bad:function(o){return o.err||o.part||(o.r.kk?!o.kok:cdState(o)!=="ok")},w:function(){return APPM==="k"?"貫通":"配管"},hide:kbKeep,show:function(){kbRestore(KBS)},same:function(o){return o.key===inKey(o.r)},nil:function(o){return !!o.err&&!o.r.cl&&o.r.items.every(function(x){return !x.s&&!String(x.n||"").trim()&&!String(x.od||"").trim()})}}]</script>
 <script id="ds-one">
 /* 計算結果を、いま見ているページの分だけにする(3つの計算アプリで同じ中身。2026-12-26)。
    結果は今までどおり全部作っておき(表をコピー・計算書・断面図はそのまま)、見せる分だけに印(.cur1)を付ける。
-   アプリごとに決めるもの: ONE_APP=[{rt 結果の入れ物・rst 見出しの状態・nav タブ・os 結果・rows 入力・cur 今の番号・st 状態を書く・bad 問題あり・w 呼び方・show 見せた直後}] */
+   アプリごとに決めるもの: ONE_APP=[{rt 結果の入れ物・rst 見出しの状態・nav タブ・os 結果・rows 入力・cur 今の番号・st 状態を書く・bad 問題あり・w 呼び方・show 見せた直後・same 計算したときと入力が同じ・nil まだ何も入れていない(たたんだカードは結果へ飛ぶので除く)}]。o.nc=まだ「計算」していないページ(reNum) */
 (function(){
 var $=function(i){return document.getElementById(i)};
 function draw(b,all){if(typeof all==="string"&&all!==b.rt)return;var rt=$(b.rt),os=b.os(),L=b.rows(),r=L[b.cur()],k=-1,t,C,s,x,old;if(!rt)return;
-os.forEach(function(o,i){if(o.r===r)k=i});if(!all&&b.k===k&&b.r===r)return;if(b.hide)b.hide(rt);b.k=k;b.r=r;
+os.forEach(function(o,i){if(o.r===r&&!o.nc)k=i});if(!all&&b.k===k&&b.r===r)return;if(b.hide)b.hide(rt);b.k=k;b.r=r;
 C=rt.querySelector(":scope>.rs1");if(C)C.remove();
-rt.classList.add("o1");rt.classList.toggle("o1n",k<0);var d=rt.closest("details");if(d){d.classList.toggle("o1s",k<0);d.classList.toggle("o1c",k>=0)}
+rt.classList.add("o1");rt.classList.toggle("o1n",k<0);var d=rt.closest("details");if(d){d.classList.toggle("o1s",k<0);d.classList.toggle("o1c",k>=0&&!(b.nil&&b.nil(os[k])))}
 if(k<0){C=document.createElement("div");C.className="rs1";C.textContent="この"+b.w()+"は、まだ計算していません。";rt.insertBefore(C,rt.firstChild)}
 Array.prototype.forEach.call(rt.querySelectorAll(".rcc,:scope>.rb"),function(e){e.classList.toggle("cur1",+(e.getAttribute("data-i")||e.getAttribute("data-oi"))===k)});
 Array.prototype.forEach.call(rt.querySelectorAll(".rtw tbody>tr"),function(e,i){e.classList.toggle("cur1",i===k)});
 s=$(b.rst);if(s){old=s.classList.contains("stale");b.st(os);x=s.innerHTML;t="";if(k>=0){b.st([os[k]]);t=s.innerHTML.replace(/^[^<]*?(?: ・ |$)/,"").replace(/(?: |&nbsp;)1(?=<\/span>)/g,"")}
 s.innerHTML='<span class="oA">'+x+'</span><span class="oC">'+t+'</span>';s.classList.toggle("stale",!all&&old)}
-Array.prototype.forEach.call($(b.nav).querySelectorAll(".chip"),function(c,i){var o=null,y,n=c.querySelector(".ct");os.forEach(function(z){if(z.r===L[i])o=z});y=L.length>1&&!!o&&!!b.bad(o);
+Array.prototype.forEach.call($(b.nav).querySelectorAll(".chip"),function(c,i){var o=null,y,n=c.querySelector(".ct");os.forEach(function(z){if(z.r===L[i]&&!z.nc)o=z});y=L.length>1&&!!o&&!!b.bad(o);
 c.classList.toggle("bad1",y);if(y&&n)c.setAttribute("aria-label",n.textContent+"(結果に問題あり)");else c.removeAttribute("aria-label")});
-if(b.show)b.show(rt)}
+fresh(b);if(b.show)b.show(rt)}
+/* いま見ているページの入力が、計算したときと同じなら「入力が変わりました」を出さない(ほかのページを変えた・「＋ 追加」しただけのとき) */
+function fresh(b){var rt=$(b.rt),r=b.rows()[b.cur()],f=false,d;if(!rt||!b.same)return;b.os().forEach(function(o){if(o.r===r&&!o.nc)f=b.same(o)});rt.classList.toggle("o1f",f);d=rt.closest("details");if(d)d.classList.toggle("o1f",f)}
+var RS=window.resStale;window.resStale=function(i){if(RS)RS(i);(window.ONE_APP||[]).forEach(fresh)};
 window.ONE=function(all){(window.ONE_APP||[]).forEach(function(b){draw(b,all)})};
 ONE(true)})();
 </script>
